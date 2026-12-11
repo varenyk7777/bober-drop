@@ -1,0 +1,3622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>БОБЕР DROP v13.0 — Симулятор кейсов и апгрейдов</title>
+<style>
+  :root {
+    --bg: #0c0c0f;
+    --bg0: #070708;
+    --card: #15151a;
+    --btn: #1e1e25;
+    --border: #2b2b33;
+    --text: #ececf0;
+    --muted: #8d8d98;
+    --red: #e11d2e;
+    --red-hi: #ff4d5a;
+    --red-d: #9b111d;
+    --red-dd: #4a0a10;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: #050507;
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 12px;
+    overflow-x: hidden;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 900px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Header */
+  .header {
+    background: var(--bg0);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 20px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .logo-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-left: 6px;
+  }
+  .logo-drop {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--red);
+    margin-left: 5px;
+  }
+  .logo-ver {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-left: 6px;
+    align-self: flex-end;
+    margin-bottom: 3px;
+  }
+  .stat-muted {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .stat-income {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--red-hi);
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .balance-pill {
+    background: var(--red-d);
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 6px 16px;
+  }
+  .reset-save-btn {
+    background: var(--btn);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  .reset-save-btn:hover {
+    background: var(--border);
+    color: #ffffff;
+  }
+  .red-line {
+    height: 2px;
+    background: var(--red);
+    width: 100%;
+  }
+
+  /* Notebook tabs */
+  .tabs-bar {
+    display: flex;
+    padding: 10px 20px 0 20px;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--btn);
+    color: var(--muted);
+    border: none;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.12s, color 0.12s;
+  }
+  .tab-btn:hover {
+    color: #ffffff;
+  }
+  .tab-btn.active {
+    background: var(--red);
+    color: #ffffff;
+  }
+
+  .tab-panel {
+    display: none;
+    padding: 0 20px;
+  }
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.12s, opacity 0.12s;
+    color: #ffffff;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-red {
+    background: var(--red);
+    padding: 9px 24px;
+    font-size: 15px;
+  }
+  .btn-red:hover:not(:disabled) {
+    background: var(--red-hi);
+  }
+  .btn-neutral {
+    background: var(--btn);
+    color: var(--text);
+    padding: 9px 15px;
+    font-size: 13px;
+  }
+  .btn-neutral:hover:not(:disabled) {
+    background: var(--border);
+    color: #ffffff;
+  }
+  .btn-fast {
+    background: var(--btn);
+    color: var(--muted);
+    padding: 9px 14px;
+    font-size: 13px;
+    min-width: 190px;
+  }
+  .btn-fast.on {
+    background: var(--red-d);
+    color: #ffffff;
+  }
+
+  /* Cases Tab */
+  .case-cards-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 0 6px 0;
+    flex-wrap: wrap;
+  }
+  .case-card-canvas {
+    cursor: pointer;
+    display: block;
+  }
+  .roulette-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 4px 0;
+    width: 100%;
+  }
+  #rouletteCanvas {
+    background: var(--bg0);
+    border: 2px solid var(--border);
+    display: block;
+    max-width: 100%;
+  }
+  .ctrl-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    margin: 8px 0 6px 0;
+    flex-wrap: wrap;
+  }
+  .status-line {
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted);
+    min-height: 20px;
+    margin-bottom: 4px;
+  }
+
+  /* Upgrader Tab */
+  .upg-container {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 14px;
+    padding: 10px 4px;
+    align-items: stretch;
+  }
+  .upg-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 245px;
+  }
+  .upg-box-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .upg-selected-card {
+    background: var(--bg0);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 68px;
+  }
+  .upg-mini-cv {
+    flex-shrink: 0;
+    display: block;
+  }
+  .upg-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .upg-card-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .upg-card-sub {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .upg-actions-mini {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .upg-mini-btn {
+    background: var(--btn);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .upg-mini-btn:hover:not(:disabled) {
+    background: var(--border);
+    color: #ffffff;
+  }
+  .upg-mini-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .mult-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .mult-btn {
+    background: var(--btn);
+    color: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    flex: 1;
+    text-align: center;
+  }
+  .mult-btn.active {
+    background: var(--red);
+    border-color: var(--red-hi);
+  }
+  .mult-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .upg-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .circle-stage {
+    position: relative;
+    width: 190px;
+    height: 190px;
+    display: grid;
+    place-items: center;
+  }
+  .upg-ring-svg {
+    width: 190px;
+    height: 190px;
+    transform: rotate(-90deg);
+  }
+  .ring-track {
+    fill: none;
+    stroke: var(--btn);
+    stroke-width: 14;
+  }
+  .ring-win {
+    fill: none;
+    stroke: var(--red);
+    stroke-width: 14;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.22s ease;
+  }
+  .needle-pivot {
+    position: absolute;
+    inset: 0;
+    transform: rotate(0deg);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .needle-tip {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 22px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 2px solid var(--red-hi);
+    box-shadow: 0 0 10px rgba(255, 77, 90, 0.9);
+  }
+  .circle-center {
+    position: absolute;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: var(--bg0);
+    border: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px;
+  }
+  .circle-chance {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.1;
+  }
+  .circle-sub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .circle-mult {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--red-hi);
+    margin-top: 2px;
+  }
+  .target-list {
+    max-height: 142px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px;
+    padding-right: 3px;
+  }
+  .target-list::-webkit-scrollbar {
+    width: 6px;
+  }
+  .target-list::-webkit-scrollbar-track {
+    background: var(--bg0);
+  }
+  .target-list::-webkit-scrollbar-thumb {
+    background: var(--btn);
+    border-radius: 3px;
+  }
+  .target-item {
+    background: var(--bg0);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .target-item:hover:not(:disabled) {
+    background: #1a1a22;
+  }
+  .target-item.selected {
+    border-color: var(--red-hi);
+    background: rgba(225, 29, 46, 0.12);
+  }
+  .target-item:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .target-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .target-name {
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .target-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .target-price {
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .target-pct {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--red-hi);
+  }
+  .upg-status {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.3;
+    text-align: center;
+    min-height: 18px;
+    padding-bottom: 4px;
+  }
+
+  /* Tycoon Tab */
+  .tyc-wrap {
+    display: flex;
+    padding: 10px 10px 6px 10px;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  #heapCanvas {
+    background: var(--bg0);
+    border: 2px solid var(--border);
+    cursor: pointer;
+    flex-shrink: 0;
+    display: block;
+  }
+  .tyc-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .tyc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tyc-info {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .tyc-msg {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .tyc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .tyc-btn {
+    border: none;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    line-height: 1.3;
+    white-space: pre-line;
+  }
+
+  /* Museum Tab */
+  .mus-top {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px 6px 10px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .mus-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  #musBarCanvas {
+    background: var(--bg0);
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .mus-sort-btn {
+    margin-left: auto;
+    background: var(--btn);
+    color: var(--text);
+    border: none;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .mus-sort-btn:hover {
+    background: var(--border);
+    color: #ffffff;
+  }
+  .mus-body {
+    display: flex;
+    padding: 0 10px 6px 10px;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .mus-scroll-box {
+    width: 514px;
+    height: 305px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--bg0);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .mus-scroll-box::-webkit-scrollbar {
+    width: 10px;
+  }
+  .mus-scroll-box::-webkit-scrollbar-track {
+    background: var(--bg0);
+  }
+  .mus-scroll-box::-webkit-scrollbar-thumb {
+    background: var(--btn);
+  }
+  #musCanvas {
+    display: block;
+    cursor: pointer;
+  }
+  #musDetailCanvas {
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: block;
+    flex-shrink: 0;
+  }
+
+  /* Inventory Section (shared at bottom) */
+  .inv-section {
+    padding: 10px 20px 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #invTitle {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .inv-body {
+    display: flex;
+    gap: 10px;
+    height: 226px;
+  }
+  .inv-list {
+    flex: 1;
+    background: var(--bg0);
+    border: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 2px 0;
+  }
+  .inv-list::-webkit-scrollbar {
+    width: 8px;
+  }
+  .inv-list::-webkit-scrollbar-track {
+    background: var(--bg0);
+  }
+  .inv-list::-webkit-scrollbar-thumb {
+    background: var(--btn);
+  }
+  .inv-item {
+    padding: 5px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    line-height: 1.3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .inv-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .inv-item.selected {
+    background: var(--red-dd);
+  }
+  .inv-side {
+    width: 172px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  #skinPreviewCanvas {
+    background: var(--bg0);
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .inv-action-btn {
+    border: none;
+    width: 100%;
+    padding: 6px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+  }
+  .inv-action-btn:hover {
+    filter: brightness(1.15);
+  }
+
+  /* Modal ("Что внутри" & Custom Alert/Info) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 12px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+    max-width: 660px;
+    width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    background: var(--bg0);
+    padding: 12px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .modal-head-price {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--red-hi);
+  }
+  .modal-sub {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 10px 14px 4px 14px;
+  }
+  .modal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 8px 14px;
+    overflow-y: auto;
+    justify-items: center;
+  }
+  .modal-foot {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 8px 14px 14px 14px;
+    flex-wrap: wrap;
+  }
+
+  /* Small Message Dialog */
+  .msg-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9);
+  }
+  .msg-head {
+    background: var(--bg0);
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .msg-body {
+    padding: 16px;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.45;
+    white-space: pre-line;
+  }
+  .msg-foot {
+    padding: 0 16px 14px 16px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* Mobile & Tablet Responsive Overrides */
+  @media (max-width: 920px) {
+    body {
+      padding: 0;
+    }
+    .app {
+      border: none;
+      min-height: 100vh;
+    }
+    .header {
+      padding: 10px 12px;
+      justify-content: space-between;
+    }
+    .logo-title, .logo-drop {
+      font-size: 18px;
+    }
+    .stat-muted {
+      display: none;
+    }
+    .balance-pill {
+      font-size: 15px;
+      padding: 6px 12px;
+    }
+    .tabs-bar {
+      padding: 8px 10px 0 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+    }
+    .tab-btn {
+      padding: 10px 8px;
+      font-size: 13px;
+      text-align: center;
+    }
+    .tab-panel {
+      padding: 0 10px;
+    }
+    .case-cards-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      justify-items: center;
+    }
+    .ctrl-row {
+      gap: 8px;
+    }
+    .ctrl-row .btn {
+      flex: 1 1 auto;
+      min-width: 140px;
+      padding: 11px 12px;
+      font-size: 14px;
+    }
+    .upg-container {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .upg-box {
+      min-height: auto;
+    }
+    .tyc-wrap {
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+    }
+    .tyc-right {
+      width: 100%;
+    }
+    .tyc-grid {
+      grid-template-columns: 1fr;
+    }
+    .tyc-btn {
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    .mus-body {
+      flex-direction: column;
+      align-items: center;
+      padding: 0 0 8px 0;
+    }
+    .mus-scroll-box {
+      width: 100%;
+      height: 270px;
+      display: flex;
+      justify-content: center;
+    }
+    #musDetailCanvas {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+    }
+    .inv-section {
+      padding: 10px 10px 18px 10px;
+    }
+    .inv-body {
+      flex-direction: column;
+      height: auto;
+    }
+    .inv-list {
+      min-height: 170px;
+      max-height: 230px;
+    }
+    .inv-item {
+      padding: 9px 12px;
+      font-size: 14px;
+    }
+    .inv-side {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 6px;
+      align-items: stretch;
+    }
+    #skinPreviewCanvas {
+      grid-row: 1 / 4;
+      width: 140px;
+      height: 124px;
+    }
+    .inv-action-btn {
+      padding: 10px 8px;
+      font-size: 13px;
+    }
+    .modal-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .modal-grid {
+      grid-template-columns: 1fr;
+    }
+    .inv-side {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+    }
+    #skinPreviewCanvas {
+      grid-row: auto;
+      margin: 0 auto;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Верхняя шапка -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo" id="logoArea">
+        <canvas id="logoCanvas" width="44" height="44"></canvas>
+        <span class="logo-title">БОБЕР</span>
+        <span class="logo-drop">DROP</span>
+        <span class="logo-ver" id="verLabel">v13.0</span>
+      </div>
+      <span class="stat-muted" id="statsLbl">Открыто кейсов: 0</span>
+      <span class="stat-income" id="incomeLbl">Доход: +$0/с</span>
+    </div>
+    <div class="header-right">
+      <div class="balance-pill" id="balanceLbl">Баланс: $1 000</div>
+      <button type="button" class="reset-save-btn" id="resetSaveBtn" title="Сбросить сохранённый прогресс">🔄 Сброс</button>
+    </div>
+  </div>
+  <div class="red-line"></div>
+
+  <!-- Вкладки режимов -->
+  <div class="tabs-bar">
+    <button type="button" class="tab-btn active" data-tab="cases">🎰 Кейсы</button>
+    <button type="button" class="tab-btn" data-tab="upgrade">⚡ Апгрейд скинов</button>
+    <button type="button" class="tab-btn" data-tab="tycoon">🏭 Тайкон</button>
+    <button type="button" class="tab-btn" data-tab="museum" id="museumTabBtn">🏛️ Музей</button>
+  </div>
+
+  <!-- Вкладка: Кейсы -->
+  <div class="tab-panel active" id="tab-cases">
+    <div class="case-cards-row" id="caseCardsRow"></div>
+    <div class="roulette-wrap">
+      <canvas id="rouletteCanvas" width="800" height="140"></canvas>
+    </div>
+    <div class="ctrl-row">
+      <button type="button" class="btn btn-red" id="openCaseBtn">ОТКРЫТЬ КЕЙС</button>
+      <button type="button" class="btn btn-neutral" id="contentsBtn">📦 Что внутри</button>
+      <button type="button" class="btn btn-fast" id="fastBtn">⚡ Фаст-открытие: ВЫКЛ</button>
+    </div>
+    <div class="status-line" id="statusLbl">Выберите кейс и крутите барабан!</div>
+  </div>
+
+  <!-- Вкладка: Апгрейд скинов -->
+  <div class="tab-panel" id="tab-upgrade">
+    <div class="upg-container">
+      <!-- 1. Левая колонка: твои скины -->
+      <div class="upg-box">
+        <div class="upg-box-title">
+          <span>1. Твои скины</span>
+          <span id="upgInputCount" style="color:var(--text);">0 шт.</span>
+        </div>
+        <div class="upg-selected-card" id="upgInputPreview">
+          <canvas id="upgInCanvas" class="upg-mini-cv" width="54" height="54"></canvas>
+          <div class="upg-card-info">
+            <div class="upg-card-name" id="upgInName">Не выбрано</div>
+            <div class="upg-card-sub" id="upgInSub">Нажми на скин в инвентаре</div>
+          </div>
+        </div>
+        <div class="upg-actions-mini">
+          <button type="button" class="upg-mini-btn" id="upgAllBtn">Все скины</button>
+          <button type="button" class="upg-mini-btn" id="upgClearBtn">Сброс</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;">Быстрый подбор цели:</div>
+        <div class="mult-row" id="multRow"></div>
+      </div>
+
+      <!-- Центр: колесо шанса -->
+      <div class="upg-center">
+        <div class="circle-stage">
+          <svg class="upg-ring-svg" viewBox="0 0 190 190">
+            <circle class="ring-track" cx="95" cy="95" r="78"></circle>
+            <circle class="ring-win" id="ringWinArc" cx="95" cy="95" r="78"
+              stroke-dasharray="490.09" stroke-dashoffset="490.09"></circle>
+          </svg>
+          <div class="needle-pivot" id="needlePivot">
+            <div class="needle-tip"></div>
+          </div>
+          <div class="circle-center">
+            <div class="circle-chance" id="upgChanceText">0%</div>
+            <div class="circle-sub">шанс успеха</div>
+            <div class="circle-mult" id="upgMultText">×0.0</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-red" id="upgBtn" style="width:190px;padding:9px 12px;font-size:14px;">⚡ АПГРЕЙДИТЬ</button>
+      </div>
+
+      <!-- 2. Правая колонка: цель апгрейда -->
+      <div class="upg-box">
+        <div class="upg-box-title">
+          <span>2. Цель апгрейда</span>
+          <span id="upgTargetBadge" style="color:var(--red-hi);">—</span>
+        </div>
+        <div class="upg-selected-card" id="upgTargetPreview">
+          <canvas id="upgOutCanvas" class="upg-mini-cv" width="54" height="54"></canvas>
+          <div class="upg-card-info">
+            <div class="upg-card-name" id="upgOutName">Не выбрано</div>
+            <div class="upg-card-sub" id="upgOutSub">Сначала выбери свои скины</div>
+          </div>
+        </div>
+        <div class="target-list" id="targetList"></div>
+      </div>
+    </div>
+    <div class="upg-status" id="upgStatus">Выберите скины в инвентаре ниже и цель справа — шанс рассчитается автоматически</div>
+  </div>
+
+  <!-- Вкладка: Тайкон -->
+  <div class="tab-panel" id="tab-tycoon">
+    <div class="tyc-wrap">
+      <canvas id="heapCanvas" width="230" height="205"></canvas>
+      <div class="tyc-right">
+        <div class="tyc-top">
+          <div class="tyc-info" id="tycInfo"></div>
+          <div class="tyc-msg" id="tycMsg">Кликай и покупай улучшения!</div>
+        </div>
+        <div class="tyc-grid" id="tycGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Вкладка: Музей -->
+  <div class="tab-panel" id="tab-museum">
+    <div class="mus-top">
+      <div class="mus-title" id="musTitle">🏛️ Собрано экспонатов: 0/32 (0%)</div>
+      <canvas id="musBarCanvas" width="150" height="10"></canvas>
+      <button type="button" class="mus-sort-btn" id="musSortBtn">↕ Сначала: редкие</button>
+    </div>
+    <div class="mus-body">
+      <div class="mus-scroll-box" id="musScrollBox">
+        <canvas id="musCanvas" width="512" height="600"></canvas>
+      </div>
+      <canvas id="musDetailCanvas" width="270" height="305"></canvas>
+    </div>
+  </div>
+
+  <!-- Общий инвентарь снизу -->
+  <div class="inv-section">
+    <div id="invTitle">Инвентарь (0 предметов — $0):</div>
+    <div class="inv-body">
+      <div id="invList" class="inv-list"></div>
+      <div class="inv-side">
+        <canvas id="skinPreviewCanvas" width="170" height="124"></canvas>
+        <button type="button" class="inv-action-btn" id="sellSelBtn" style="background:#9b111d;">💰 Продать выбранное</button>
+        <button type="button" class="inv-action-btn" id="sellAllBtn" style="background:#4a0a10;">🔥 Продать всё</button>
+        <button type="button" class="inv-action-btn" id="contractBtn" style="background:#2b2b33;">♻️ Контракт (3 -&gt; 1)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно "Что внутри" -->
+<div class="modal-backdrop" id="contentsModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-head-title" id="modalCaseTitle"></div>
+      <div class="modal-head-price" id="modalCasePrice"></div>
+    </div>
+    <div class="red-line"></div>
+    <div class="modal-sub" id="modalCaseSub"></div>
+    <div class="modal-grid" id="modalCaseGrid"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-red" id="modalPickBtn" style="padding:7px 16px;font-size:13px;"></button>
+      <button type="button" class="btn btn-neutral" id="modalCloseBtn" style="padding:7px 16px;font-size:13px;">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Кастомное диалоговое окно (вместо alert / confirm) -->
+<div class="modal-backdrop" id="msgModal">
+  <div class="msg-box">
+    <div class="msg-head" id="msgTitle">Сообщение</div>
+    <div class="red-line"></div>
+    <div class="msg-body" id="msgText"></div>
+    <div class="msg-foot" id="msgFoot">
+      <button type="button" class="btn btn-red" id="msgOkBtn" style="padding:6px 18px;font-size:13px;">ОК</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const APP_VERSION = "13.0";
+const SAVE_KEY = "bober_drop_save_v10";
+
+const BG = "#0c0c0f";
+const BG0 = "#070708";
+const CARD = "#15151a";
+const BTN = "#1e1e25";
+const BORDER = "#2b2b33";
+const TEXT = "#ececf0";
+const MUTED = "#8d8d98";
+const RED = "#e11d2e";
+const RED_HI = "#ff4d5a";
+const RED_D = "#9b111d";
+const RED_DD = "#4a0a10";
+
+// База всех скинов: [Название, Цена, Цвет редкости] — 32 предмета
+const ALL_SKINS = [
+  ["Щепка | Закалённое", 5, "#b0c3d9"],
+  ["Бобровый ус | Поношенное", 8, "#b0c3d9"],
+  ["Обгрызенная ветка | Поношенное", 12, "#b0c3d9"],
+  ["Шишка-граната | Закалённое", 16, "#b0c3d9"],
+  ["P250 | Лесная заводь", 20, "#b0c3d9"],
+  ["Каска лесоруба | Поношенное", 30, "#5e98d9"],
+  ["Мешок опилок | Прямо с завода", 45, "#5e98d9"],
+  ["Фляга из коры | После полевых", 60, "#5e98d9"],
+  ["Бобровый хвост | После полевых", 80, "#5e98d9"],
+  ["MP9 | Бобровый сплав", 105, "#4b69ff"],
+  ["Glock-18 | Дубовая кора", 130, "#4b69ff"],
+  ["P90 | Лесной патруль", 170, "#4b69ff"],
+  ["AK-47 | Брёвнышко", 220, "#8847ff"],
+  ["FAMAS | Запруда", 310, "#8847ff"],
+  ["M4A4 | Плотина", 420, "#8847ff"],
+  ["M4A1-S | Тихий омут", 520, "#8847ff"],
+  ["USP-S | Бобровая хатка", 650, "#8847ff"],
+  ["AWP | Золотой резец", 850, "#d32ce6"],
+  ["SSG 08 | Сосновый бор", 1020, "#d32ce6"],
+  ["Desert Eagle | Золотое бревно", 1200, "#d32ce6"],
+  ["AK-47 | Янтарная смола", 1500, "#d32ce6"],
+  ["★ Керамбит | Острый резец", 1800, "#eb4b4b"],
+  ["★ Складной нож | Бобровый клык", 2200, "#eb4b4b"],
+  ["★ Штык-нож | Топор лесоруба", 2600, "#eb4b4b"],
+  ["★ Охотничий нож | Капкан", 3000, "#eb4b4b"],
+  ["★ Нож-бабочка | Зубастая пила", 3500, "#ffd700"],
+  ["★ Стилет | Щепка судьбы", 4200, "#ffd700"],
+  ["★ Перчатки | Бобровые лапы", 5000, "#ffd700"],
+  ["★ Перчатки | Королевский мех", 6400, "#ffd700"],
+  ["★ Коготь | Хозяин плотины", 8000, "#ffd700"],
+  ["★ Фанга | Корона на пне", 12000, "#ffd700"],
+  ["★ StatTrak™ AWP | Бобёр-император", 25000, "#ff8c00"]
+].sort((a, b) => a[1] - b[1]);
+
+const SKIN_BY_PRICE = new Map(ALL_SKINS.map(s => [s[1], s]));
+
+const CASES = {
+  "🌲 Лесной хлам": [25, [
+    [5, 32], [8, 26], [12, 22], [16, 15], [20, 11], [30, 7], [45, 4], [80, 1.5]
+  ]],
+  "🌊 Запруда №1": [100, [
+    [20, 22], [30, 20], [45, 22], [60, 16], [80, 14], [105, 10], [130, 8], [170, 5], [220, 3], [420, 1]
+  ]],
+  "💎 Элитная плотина": [400, [
+    [130, 26], [170, 22], [220, 20], [310, 14], [420, 11], [520, 7], [850, 4], [1020, 2.5], [1800, 1.5], [3500, 0.7]
+  ]],
+  "🏭 Золотая лесопилка": [1000, [
+    [220, 10], [310, 14], [420, 16], [520, 15], [650, 14], [850, 11], [1020, 8],
+    [1200, 6], [1500, 4.5], [1800, 3], [2200, 2], [2600, 1.5], [3500, 0.8], [5000, 0.4]
+  ]],
+  "👑 Царство бобров": [5000, [
+    [850, 5], [1200, 8], [1500, 10], [1800, 12], [2200, 13], [2600, 13], [3000, 11],
+    [3500, 10], [4200, 8], [5000, 7], [6400, 5.5], [8000, 4.5], [12000, 3], [25000, 1.5]
+  ]]
+};
+
+const UPGRADE_MULTS = [2.0, 3.0, 5.0, 10.0, 20.0];
+const UPGRADE_RTP = 0.90;
+const RING_CIRCUMFERENCE = 2 * Math.PI * 78;
+
+const CARD_WIDTH = 140;
+const CARD_HEIGHT = 124;
+const CARD_GAP = 10;
+const TOTAL_CARDS = 45;
+const WIN_INDEX = 38;
+const SPIN_DURATION = 5.5;
+const UPGRADE_DURATION = 3.2;
+const JITTER = Math.floor(CARD_WIDTH / 3);
+
+function money(value) {
+  return "$" + Math.trunc(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+}
+
+// Тайкон
+const BUILDINGS = [
+  ["🐾 Бобрёнок-сборщик", 40, 0.1, 10],
+  ["🛒 Тележка с ветками", 90, 0.2, 10],
+  ["🌲 Лесной склад", 200, 0.4, 10],
+  ["🚛 Лесовоз", 450, 0.8, 10],
+  ["🏭 Лесопилка", 1000, 1.5, 10],
+  ["🌊 Бобровая империя", 2200, 2.0, 10]
+];
+const BUILD_COST_GROWTH = 1.15;
+const CLICK_BASE_COST = 100;
+const CLICK_COST_GROWTH = 1.7;
+const CLICK_STEP = 1;
+const CLICK_MAX_LEVEL = 10;
+const BONUS_BASE_COST = 800;
+const BONUS_COST_GROWTH = 1.5;
+const BONUS_STEP = 0.10;
+const BONUS_MAX_LEVEL = 10;
+const TYCOON_RATE_CAP = 100;
+const TYCOON_TICK_MS = 100;
+
+// ---------------------------------------------------------------------------
+// Вспомогательная графика на Canvas
+// ---------------------------------------------------------------------------
+const CARD_BG = CARD;
+
+function blend(c1, c2, t) {
+  const a = [1, 3, 5].map(i => parseInt(c1.slice(i, i + 2), 16));
+  const b = [1, 3, 5].map(i => parseInt(c2.slice(i, i + 2), 16));
+  const res = a.map((x, idx) => Math.round(x + (b[idx] - x) * t));
+  return "#" + res.map(v => v.toString(16).padStart(2, "0")).join("");
+}
+
+class Pen {
+  constructor(ctx, cx, cy, k, bg = CARD_BG) {
+    this.ctx = ctx;
+    this.cx = cx;
+    this.cy = cy;
+    this.k = k;
+    this.bg = bg;
+  }
+  _x(v) { return this.cx + v * this.k; }
+  _y(v) { return this.cy + v * this.k; }
+
+  rect(x1, y1, x2, y2, fill, outline = "", width = 1) {
+    const ctx = this.ctx;
+    const rx = this._x(x1), ry = this._y(y1);
+    const rw = (x2 - x1) * this.k, rh = (y2 - y1) * this.k;
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fillRect(rx, ry, rw, rh);
+    }
+    if (outline) {
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = width;
+      ctx.strokeRect(rx, ry, rw, rh);
+    }
+  }
+
+  oval(x1, y1, x2, y2, fill, outline = "", width = 1) {
+    const ctx = this.ctx;
+    const cx = this._x((x1 + x2) / 2);
+    const cy = this._y((y1 + y2) / 2);
+    const rx = Math.abs(x2 - x1) * this.k / 2;
+    const ry = Math.abs(y2 - y1) * this.k / 2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, Math.PI * 2);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (outline) {
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  poly(coords, fill, outline = "", width = 1) {
+    const ctx = this.ctx;
+    ctx.beginPath();
+    for (let i = 0; i < coords.length; i += 2) {
+      const px = this._x(coords[i]);
+      const py = this._y(coords[i + 1]);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (outline) {
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  line(coords, fill, width = 2) {
+    const ctx = this.ctx;
+    ctx.beginPath();
+    for (let i = 0; i < coords.length; i += 2) {
+      const px = this._x(coords[i]);
+      const py = this._y(coords[i + 1]);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = fill;
+    ctx.lineWidth = Math.max(1, Math.round(width * this.k));
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke();
+  }
+
+  arc(x1, y1, x2, y2, startDeg, extentDeg, color, width = 2) {
+    const ctx = this.ctx;
+    const cx = this._x((x1 + x2) / 2);
+    const cy = this._y((y1 + y2) / 2);
+    const rx = Math.abs(x2 - x1) * this.k / 2;
+    const ry = Math.abs(y2 - y1) * this.k / 2;
+    const a0 = -startDeg * Math.PI / 180;
+    const a1 = -(startDeg + extentDeg) * Math.PI / 180;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, Math.max(0.1, rx), Math.max(0.1, ry), 0, a0, a1, extentDeg > 0);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1, Math.round(width * this.k));
+    ctx.lineCap = "round";
+    ctx.stroke();
+  }
+
+  text(x, y, s, fill, size = 10) {
+    const ctx = this.ctx;
+    ctx.fillStyle = fill;
+    ctx.font = `bold ${Math.max(6, Math.round(size * this.k))}px Arial`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(s, this._x(x), this._y(y));
+  }
+}
+
+function _pistol(p, slide, grip, tape = null) {
+  const ol = "#111418";
+  p.rect(-20, 2, 8, 6, blend(slide, "#000000", 0.3), ol);
+  p.poly([-20, 6, -6, 6, -9, 24, -23, 24], grip, ol);
+  p.line([-3, 6, -1, 12, 5, 12, 6, 6], "#222222", 2);
+  p.rect(-24, -10, 20, 2, slide, ol);
+  p.rect(20, -7, 27, -2, "#4a4a4a", ol);
+  p.rect(-22, -13, -18, -10, slide, ol);
+  p.rect(14, -13, 18, -10, slide, ol);
+  if (tape) {
+    p.rect(-4, -10, 4, 2, tape);
+    p.line([-21, 14, -8, 14], tape, 4);
+  }
+}
+
+function _rifle(p, body, wood, scope = false) {
+  const ol = "#111418";
+  p.poly([-30, -4, -18, -5, -18, 5, -22, 12, -30, 10], wood, ol);
+  p.rect(-18, -6, 2, 5, body, ol);
+  p.rect(2, -5, 16, 3, wood, ol);
+  p.line([16, -2, 30, -2], "#555b61", 3);
+  p.rect(24, -8, 26, -3, "#222222");
+  p.poly([-6, 5, 3, 5, 6, 20, -1, 22], blend(body, "#000000", 0.3), ol);
+  p.poly([-14, 5, -9, 5, -10, 15, -15, 15], wood, ol);
+  p.line([-9, 5, -8, 9, -4, 9, -4, 5], "#222222", 1);
+  if (scope) {
+    p.rect(-9, -9, -6, -6, "#222222");
+    p.rect(1, -9, 4, -6, "#222222");
+    p.rect(-12, -14, 6, -9, "#2b2b2b", ol);
+    p.oval(5, -15, 9, -8, "#6ec1ff", ol);
+  }
+}
+
+function _smg(p, body, accent) {
+  const ol = "#111418";
+  p.line([-26, -2, -16, -2], "#4a4a4a", 3);
+  p.rect(-16, -8, 12, 4, body, ol);
+  p.rect(12, -6, 20, 0, "#3a3f45", ol);
+  p.rect(20, -5, 28, -1, "#1e1e25", ol);
+  p.poly([-14, 4, -8, 4, -10, 17, -16, 17], accent, ol);
+  p.rect(-2, 4, 4, 21, "#2a2d34", ol);
+  p.rect(-12, -11, 6, -8, accent, ol);
+}
+
+function _spark(p, x, y, s = 4) {
+  p.line([x - s, y, x + s, y], "#fff8c4", 1);
+  p.line([x, y - s, x, y + s], "#fff8c4", 1);
+}
+
+function _beaver_face(p, crown = false) {
+  const ol = "#3d2916", fur = "#7a5230";
+  p.oval(-22, -17, -10, -5, fur, ol);
+  p.oval(10, -17, 22, -5, fur, ol);
+  p.oval(-19, -14, -13, -8, "#c98f6a");
+  p.oval(13, -14, 19, -8, "#c98f6a");
+  p.oval(-20, -14, 20, 22, fur, ol);
+  p.oval(-12, 2, 12, 21, "#d9b27c", "#8a5a33");
+  p.oval(-5, 3, 5, 9, "#1c140c");
+  p.oval(-13, -5, -7, 1, "#111111");
+  p.oval(7, -5, 13, 1, "#111111");
+  p.oval(-11, -4, -9, -2, "#ffffff");
+  p.oval(9, -4, 11, -2, "#ffffff");
+  p.rect(-5, 11, -0.5, 19, "#fffbe6", "#8a6a3a");
+  p.rect(0.5, 11, 5, 19, "#fffbe6", "#8a6a3a");
+  for (const dy of [-3, 3]) {
+    p.line([-10, 10 + dy, -23, 8 + dy * 2], "#e8d8b8", 1);
+    p.line([10, 10 + dy, 23, 8 + dy * 2], "#e8d8b8", 1);
+  }
+  if (crown) {
+    p.poly([-14, -12, -14, -27, -7, -20, 0, -30, 7, -20, 14, -27, 14, -12], "#ffd700", "#b8860b");
+    p.rect(-14, -12, 14, -8, "#e6b800", "#b8860b");
+    p.oval(-2, -11.5, 2, -8.5, "#e53935");
+  }
+}
+
+// Иконки для всех 32 скинов
+function icon_chip(p) {
+  p.poly([-18, 12, -6, -22, 0, -27, 5, -20, 19, 12, 10, 22, -8, 21], "#e3c08a", "#8a6a3a");
+  p.line([-8, -12, -2, 12], "#c99a5f", 1);
+  p.line([-2, -16, 6, 12], "#c99a5f", 1);
+  p.line([3, -8, 11, 10], "#c99a5f", 1);
+  p.poly([12, -14, 20, -10, 16, -4], "#d9b27c", "#8a6a3a");
+}
+function icon_whisker(p) {
+  p.arc(-26, -12, 26, 22, 25, 130, "#f5ead6", 3);
+  p.arc(-22, -4, 22, 26, 20, 140, "#d9c39e", 2);
+  p.oval(-6, 4, 6, 14, "#7a5230", "#3d2916");
+}
+function icon_gnawed(p) {
+  p.poly([-24.1, 13.2, 19.9, -18.8, 24.1, -13.2, -19.9, 18.8], "#7b5a36", "#4e3720");
+  p.poly([-24.1, 13.2, -19.9, 18.8, -28.5, 20.7], "#e3c08a", "#8a6a3a");
+  p.poly([24.1, -13.2, 19.9, -18.8, 28.5, -20.7], "#e3c08a", "#8a6a3a");
+  p.oval(-3, -3, 3, 3, "#4e3720");
+  p.line([6, -5, 10, -16], "#7b5a36", 2);
+  p.oval(8, -22, 16, -15, "#43a047", "#2e7d32");
+}
+function icon_pinecone(p) {
+  p.rect(-3, -24, 3, -16, "#5d4037");
+  p.oval(-14, -16, 14, 22, "#7b4f2c", "#3d2916");
+  for (const y of [-8, 0, 8]) {
+    p.arc(-11, y - 4, -1, y + 4, 190, 160, "#c99a5f", 2);
+    p.arc(1, y - 4, 11, y + 4, 190, 160, "#c99a5f", 2);
+  }
+}
+function icon_p250(p) {
+  _pistol(p, "#2f8f99", "#1d4a50");
+  p.line([-20, -5, -15, -8, -10, -5, -5, -8, 0, -5, 5, -8, 10, -5, 15, -8], "#bff3f7", 1);
+}
+function icon_helmet(p) {
+  p.arc(-20, -16, 20, 22, 0, 180, "#ffb300", 14);
+  p.oval(-20, -16, 20, 14, "#ffca28", "#8d6e00");
+  p.rect(-23, 2, 23, 7, "#ffa000", "#8d6e00");
+  p.rect(-5, -18, 5, 3, "#ffe082", "#8d6e00");
+}
+function icon_sack(p) {
+  p.poly([-14, -8, 14, -8, 20, 10, 14, 22, -14, 22, -20, 10], "#c9a46a", "#8a6a3a");
+  p.poly([-6, -17, -12, -25, -3, -19], "#b8935a", "#8a6a3a");
+  p.poly([6, -17, 12, -25, 3, -19], "#b8935a", "#8a6a3a");
+  p.poly([-9, -8, 9, -8, 6, -17, -6, -17], "#b8935a", "#8a6a3a");
+  p.line([-8, -12, 8, -12], "#6b4a2a", 2);
+  p.rect(-9, 0, 9, 14, "#f0e2c0", "#8a6a3a");
+  p.poly([0, 2, -5, 11, 5, 11], "#2e7d32");
+  p.rect(-1, 11, 1, 13, "#5d4037");
+  for (const [x, y] of [[-16, 19], [-10, 21], [12, 20], [17, 16]]) {
+    p.oval(x - 1, y - 1, x + 1, y + 1, "#e3c08a");
+  }
+}
+function icon_flask(p) {
+  p.rect(-5, -23, 5, -16, "#d9b27c", "#5d4037");
+  p.oval(-16, -16, 16, 22, "#7b5a36", "#3d2916");
+  p.line([-12, -6, 12, -6], "#3d2916", 2);
+  p.line([-12, 10, 12, 10], "#3d2916", 2);
+  p.oval(-5, -2, 5, 6, "#43a047");
+}
+function icon_tail(p) {
+  p.poly([-5, 16, 5, 16, 3, 28, -3, 28], "#4a3a2c", "#2f241a");
+  p.oval(-14, -27, 14, 19, "#5b4636", "#2f241a");
+  for (let row = 0; row < 5; row++) {
+    const y = -20 + row * 8;
+    for (let j = -2; j <= 2; j++) {
+      const x = j * 8 + (row % 2 ? 4 : 0);
+      if ((x / 12.0) ** 2 + ((y + 4) / 21.0) ** 2 < 0.85) {
+        p.arc(x - 4, y - 3, x + 4, y + 5, 200, 140, "#3b2d22", 1);
+      }
+    }
+  }
+  p.line([-8, -18, -10, -4], "#7a6048", 2);
+}
+function icon_mp9(p) {
+  _smg(p, "#4b69ff", "#1e3a8a");
+}
+function icon_glock(p) {
+  _pistol(p, "#6b4a2a", "#3d2916");
+  for (const x of [-18, -12, -6, 0, 6, 12]) {
+    p.line([x, -9, x + 1, 1], "#3d2916", 1);
+  }
+  p.oval(2, -6, 7, -1, "#3d2916");
+}
+function icon_p90(p) {
+  p.oval(-26, -8, 22, 8, "#2e5c3a", "#142919");
+  p.rect(-18, -11, 16, -6, "#8bc34a", "#33691e");
+  p.oval(-8, -2, 6, 12, "#142919");
+  p.rect(22, -4, 28, 0, "#4a4a4a", "#111418");
+}
+function icon_ak(p) {
+  _rifle(p, "#7a5230", "#a9784a");
+  p.oval(-34, -3, -27, 10, "#e3c08a", "#6b4226");
+  p.oval(-32, 1, -29, 7, "", "#b8895a");
+  p.line([3, -3, 15, -3], "#6b4226", 1);
+  p.line([3, 1, 15, 1], "#6b4226", 1);
+}
+function icon_famas(p) {
+  _rifle(p, "#4a3568", "#2d1f42");
+  p.rect(-14, -12, 12, -6, "#7e57c2", "#2d1f42");
+}
+function icon_m4(p) {
+  _rifle(p, "#3a3f45", "#5a4430");
+  p.rect(-17, -9, 13, 6, "#6b4a2a", "#3d2916");
+  for (const y of [-6, -2, 2]) {
+    p.line([-17, y, 13, y], "#8a5a33", 2);
+  }
+  for (const x of [-12, -4, 4, 12]) {
+    p.line([x, -9, x, 6], "#3d2916", 1);
+  }
+}
+function icon_m4a1s(p) {
+  _rifle(p, "#1d4e68", "#263238");
+  p.rect(20, -5, 33, 1, "#37474f", "#111418");
+  p.line([-14, -2, 14, -2], "#4fc3f7", 2);
+}
+function icon_lodge(p) {
+  const dome = [];
+  for (let a = 0; a <= 180; a += 12) {
+    dome.push(24 * Math.cos(a * Math.PI / 180), 12 - 28 * Math.sin(a * Math.PI / 180));
+  }
+  p.poly(dome, "#7b5a36", "#4e3720");
+  for (const pts of [[-20, 8, -8, -12], [-10, 10, 4, -16], [0, 10, 14, -12], [8, 10, 20, -2], [-22, 0, -4, -16]]) {
+    p.line(pts, "#a9784a", 2);
+  }
+  p.oval(-27, 8, 27, 27, "#1f5f7a");
+  p.line([-22, 19, -16, 17, -10, 19], "#6ec1da", 1);
+  p.line([10, 19, 16, 17, 22, 19], "#6ec1da", 1);
+  p.oval(-6, 3, 6, 17, "#1a120a");
+}
+function icon_tooth(p) {
+  p.rect(-16, -28, 16, -20, "#d95f6a", "#a0303c");
+  p.poly([-14, -20, -1, -20, -1, 14, -4, 20, -14, 20], "#ffd54a", "#b8860b");
+  p.poly([1, -20, 14, -20, 14, 20, 4, 20, 1, 14], "#ffd54a", "#b8860b");
+  p.line([-11, -16, -11, 14], "#fff3b0", 2);
+  p.line([5, -16, 5, 14], "#fff3b0", 2);
+  _spark(p, 21, -12);
+  _spark(p, -22, 8, 3);
+}
+function icon_ssg08(p) {
+  _rifle(p, "#388e3c", "#6d4c41", true);
+  p.line([-16, -2, 14, -2], "#a5d6a7", 2);
+}
+function icon_gold_log(p) {
+  p.rect(-26, -11, 18, 11, "#d9a21a", "#8a6508");
+  p.line([-22, -5, 14, -5], "#b8860b", 1);
+  p.line([-22, 3, 14, 3], "#b8860b", 1);
+  p.oval(8, -11, 28, 11, "#ffe27a", "#8a6508");
+  p.oval(13, -6, 23, 6, "", "#c99a10", 1);
+  p.oval(16, -2.5, 20, 2.5, "", "#c99a10", 1);
+  p.line([-22, -9, 8, -9], "#fff3b0", 2);
+  _spark(p, -18, -20);
+  _spark(p, 22, 18, 3);
+}
+function icon_ak_amber(p) {
+  _rifle(p, "#ff8f00", "#ffb300", false);
+  p.oval(-10, -4, -4, 2, "#fff8e1");
+  _spark(p, 8, -12, 4);
+}
+function icon_incisor(p) {
+  p.poly([10, -28, -2, -24, -12, -14, -16, 0, -12, 14, -4, 24, 8, 28, 2, 18, -2, 8, -1, -4, 3, -14, 6, -22], "#ff9a3c", "#a85a10");
+  p.line([4, -23, -6, -16, -11, -5, -12, 4, -10, 12], "#ffd9a8", 1);
+}
+function icon_flip_knife(p) {
+  p.poly([-24, 14, -6, 2, -2, 8, -20, 20], "#5d4037", "#2e1f18");
+  p.poly([-4, 4, 24, -18, 16, -2, -2, 8], "#eceff1", "#546e7a");
+  p.line([-2, 3, 18, -12], "#ffffff", 1);
+}
+function icon_axe(p) {
+  p.rect(-3, -26, 2, 27, "#8d6e3b", "#5d4037");
+  p.poly([2, -25, 19, -19, 22, -3, 2, -8], "#b0bec5", "#546e7a");
+  p.line([19, -19, 22, -3], "#eceff1", 2);
+  p.rect(-3, 17, 2, 25, "#c62828");
+  p.poly([-14, 20, -6, 16, -8, 24], "#e3c08a");
+}
+function icon_huntsman(p) {
+  p.rect(-24, 4, -8, 12, "#37474f", "#111418");
+  p.poly([-8, 2, 24, -14, 20, -4, 24, 4, 16, 12, -8, 12], "#cfd8dc", "#455a64");
+  p.line([14, -10, 18, -5], "#ef5350", 2);
+}
+function icon_saw(p) {
+  p.rect(-28, -8, -14, 8, "#8d6e3b", "#5d4037");
+  p.oval(-24, -3, -19, 2, "#1c140c");
+  p.poly([-14, -8, 28, -8, 28, 4, 24, 10, 20, 4, 16, 10, 12, 4, 8, 10, 4, 4, 0, 10, -4, 4, -8, 10, -12, 4, -14, 4], "#cfd8dc", "#546e7a");
+  p.line([-12, -5, 25, -5], "#ffffff", 1);
+}
+function icon_stiletto(p) {
+  p.poly([-24, 16, -6, 2, -3, 6, -21, 20], "#8d6e3b", "#3e2723");
+  p.rect(-8, -2, -2, 10, "#ffd700", "#b8860b");
+  p.poly([-4, 2, 26, -20, -1, 6], "#fff8e1", "#b8860b");
+  _spark(p, 22, -18, 4);
+}
+function icon_gloves(p, fill = "#f2c200", ol = "#8a6d00", cuff = "#c62828", cuff_ol = "#7f0000", claws = false) {
+  p.poly([13, 14, 24, 3, 28, 8, 17, 22], fill, ol);
+  p.rect(-13, 0, 13, 22, fill, ol);
+  for (const [x0, top] of [[-13, -12], [-6.5, -18], [0, -20], [6.5, -16]]) {
+    p.rect(x0, top, x0 + 6.5, 2, fill, ol);
+    if (claws) {
+      p.poly([x0 + 0.5, top, x0 + 3.25, top - 5, x0 + 6, top], "#f5f0e1", "#8a8a7a");
+    }
+  }
+  p.rect(-14, 20, 14, 29, cuff, cuff_ol);
+  p.line([-9, -8, -9, 12], blend(fill, "#ffffff", 0.3), 2);
+}
+function icon_paws(p) {
+  icon_gloves(p, "#7a5230", "#3d2916", "#e11d2e", "#7f0000", true);
+}
+function icon_royal_gloves(p) {
+  icon_gloves(p, "#f5f0e6", "#8d6e63", "#ffd700", "#b8860b", true);
+  _spark(p, -18, -14, 4);
+}
+function icon_claw(p) {
+  p.poly([18, -27, 6, -25, -5, -19, -12, -9, -15, 2, -12, 13, -5, 21, 6, 25, 18, 24, 9, 19, 2, 15, -3, 8, -5, 0, -3, -8, 2, -14, 9, -20], "#dfe6ea", "#90a4ae");
+  p.line([5, -22, -4, -16, -10, -7, -12, 2, -10, 11, -4, 18], "#ffffff", 1);
+  p.poly([-29, -16, -29, -28, -24, -22, -20, -28, -16, -22, -11, -28, -11, -16], "#ffd700", "#b8860b");
+}
+function icon_stump(p) {
+  p.poly([-14, -2, 14, -2, 16, 24, -16, 24], "#6b4226", "#3d2916");
+  for (const x of [-8, -2, 5, 11]) {
+    p.line([x, 2, x + 1, 22], "#4e3720", 1);
+  }
+  p.oval(-14, -8, 14, 4, "#d9b27c", "#8a5a33");
+  p.oval(-9, -6, 9, 2, "", "#b8895a", 1);
+  p.oval(-4, -4, 4, 0, "", "#b8895a", 1);
+  p.poly([-14, -8, -14, -24, -7, -17, 0, -28, 7, -17, 14, -24, 14, -8], "#ffd700", "#b8860b");
+  p.rect(-14, -8, 14, -3, "#e6b800", "#b8860b");
+  p.oval(-11, -7, -7, -4, "#e53935");
+  p.oval(-2, -7, 2, -4, "#1e88e5");
+  p.oval(7, -7, 11, -4, "#43a047");
+}
+function icon_beaver_king(p) {
+  _beaver_face(p, true);
+  p.text(-19, 25, "ST", "#ff8c00", 8);
+}
+function icon_gem(p) {
+  p.poly([-14, -8, -8, -20, 8, -20, 14, -8, 0, 22], "#d32ce6", "#f0a6ff");
+  p.line([-14, -8, 14, -8], "#f0a6ff", 1);
+  p.line([-8, -20, -3, -8, 0, 22], "#f0a6ff", 1);
+  p.line([8, -20, 3, -8, 0, 22], "#f0a6ff", 1);
+}
+function icon_box(p) {
+  p.rect(-16, -12, 16, 16, "#c9a26b", "#8a6a3a");
+  p.line([-16, -4, 16, -4], "#8a6a3a", 1);
+  p.rect(-4, -12, 4, -4, "#ead9a8");
+}
+
+const ICONS = {
+  "Щепка | Закалённое": icon_chip,
+  "Бобровый ус | Поношенное": icon_whisker,
+  "Обгрызенная ветка | Поношенное": icon_gnawed,
+  "Шишка-граната | Закалённое": icon_pinecone,
+  "P250 | Лесная заводь": icon_p250,
+  "Каска лесоруба | Поношенное": icon_helmet,
+  "Мешок опилок | Прямо с завода": icon_sack,
+  "Фляга из коры | После полевых": icon_flask,
+  "Бобровый хвост | После полевых": icon_tail,
+  "MP9 | Бобровый сплав": icon_mp9,
+  "Glock-18 | Дубовая кора": icon_glock,
+  "P90 | Лесной патруль": icon_p90,
+  "AK-47 | Брёвнышко": icon_ak,
+  "FAMAS | Запруда": icon_famas,
+  "M4A4 | Плотина": icon_m4,
+  "M4A1-S | Тихий омут": icon_m4a1s,
+  "USP-S | Бобровая хатка": icon_lodge,
+  "AWP | Золотой резец": icon_tooth,
+  "SSG 08 | Сосновый бор": icon_ssg08,
+  "Desert Eagle | Золотое бревно": icon_gold_log,
+  "AK-47 | Янтарная смола": icon_ak_amber,
+  "★ Керамбит | Острый резец": icon_incisor,
+  "★ Складной нож | Бобровый клык": icon_flip_knife,
+  "★ Штык-нож | Топор лесоруба": icon_axe,
+  "★ Охотничий нож | Капкан": icon_huntsman,
+  "★ Нож-бабочка | Зубастая пила": icon_saw,
+  "★ Стилет | Щепка судьбы": icon_stiletto,
+  "★ Перчатки | Бобровые лапы": icon_paws,
+  "★ Перчатки | Королевский мех": icon_royal_gloves,
+  "★ Коготь | Хозяин плотины": icon_claw,
+  "★ Фанга | Корона на пне": icon_stump,
+  "★ StatTrak™ AWP | Бобёр-император": icon_beaver_king
+};
+
+function icon_for(name) {
+  if (ICONS[name]) return ICONS[name];
+  const base = name.replace("★ Улучшенный ", "");
+  for (const cand of [base, "★ " + base]) {
+    if (ICONS[cand]) return ICONS[cand];
+  }
+  return name.includes("раритет") ? icon_gem : icon_box;
+}
+
+function draw_skin_icon(ctx, skin, cx, cy, k = 0.9, bg = CARD_BG) {
+  const [name, _price, color] = skin;
+  const r = 29 * k;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = blend(color, bg, 0.82);
+  ctx.fill();
+  ctx.strokeStyle = blend(color, bg, 0.5);
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  icon_for(name)(new Pen(ctx, cx, cy, k, bg));
+}
+
+const CASE_W = 160, CASE_H = 112;
+const CONT_W = 200, CONT_H = 112;
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function rrect(ctx, x1, y1, x2, y2, r, fill, outline = "", width = 1) {
+  roundRectPath(ctx, x1, y1, x2 - x1, y2 - y1, r);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (outline) {
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight, baseline = "middle") {
+  const words = text.split(" ");
+  const lines = [];
+  let line = "";
+  for (const w of words) {
+    const test = line ? line + " " + w : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+
+  ctx.textBaseline = baseline;
+  const startY = baseline === "middle" ? y - ((lines.length - 1) * lineHeight) / 2 : y;
+  lines.forEach((ln, i) => {
+    ctx.fillText(ln, x, startY + i * lineHeight);
+  });
+}
+
+function fmt_pct(p) {
+  return p >= 1 ? `${p.toFixed(1)}%` : `${p.toFixed(2)}%`;
+}
+
+function spin_ease(t) {
+  const s = t * t * (3 - 2 * t);
+  return 1 - Math.pow(1 - s, 1.6);
+}
+
+// ---------------------------------------------------------------------------
+// Музей: редкости и описания экспонатов
+// ---------------------------------------------------------------------------
+const RARITY_ORDER = [
+  ["#b0c3d9", "Обычное"],
+  ["#5e98d9", "Необычное"],
+  ["#4b69ff", "Редкое"],
+  ["#8847ff", "Эпическое"],
+  ["#d32ce6", "Мифическое"],
+  ["#eb4b4b", "Легендарное"],
+  ["#ffd700", "Золотое"],
+  ["#ff8c00", "Императорское"]
+];
+const RARITY_RANK = new Map(RARITY_ORDER.map(([c], i) => [c, i]));
+const RARITY_NAME = new Map(RARITY_ORDER);
+
+const MUSEUM_SOURCES = {
+  case: "🎁 Кейс",
+  upgrade: "⚡ Апгрейд",
+  contract: "♻️ Контракт"
+};
+
+const MUSEUM_LORE = {
+  "Щепка | Закалённое": "Крошечный осколок великой стройки. Бобры говорят: любая плотина начинается с одной щепки.",
+  "Бобровый ус | Поношенное": "Чувствительный вибрисс опытного строителя. Помогает определять течение даже в полной темноте.",
+  "Обгрызенная ветка | Поношенное": "Следы резцов на коре видны отчётливо: грызун точно знал, чего хотел. Одновременно закуска и строительный материал.",
+  "Шишка-граната | Закалённое": "Тяжёлая еловая шишка, пропитанная смолой. При падении в запруду поднимает целый фонтан брызг.",
+  "P250 | Лесная заводь": "Бирюзовая отделка повторяет блики на воде у бобровой запруды, где так приятно отдыхать после смены.",
+  "Каска лесоруба | Поношенное": "Ярко-жёлтая каска с отметинами от падающих веток. Безопасность на лесопилке превыше всего.",
+  "Мешок опилок | Прямо с завода": "Опилки: гордость любой лесопилки. Бобры уверяют, что мягче подушки на свете не бывает.",
+  "Фляга из коры | После полевых": "Герметичная фляга из дубовой коры и смолы. Вода в ней всегда остаётся прохладной.",
+  "Бобровый хвост | После полевых": "Широкий чешуйчатый хвост: руль в воде, табурет на суше и барабан тревоги. Один шлепок слышно за километр.",
+  "MP9 | Бобровый сплав": "Лёгкий и скорострельный, как весенний ледоход на реке.",
+  "Glock-18 | Дубовая кора": "Отделка из настоящей дубовой коры. Пахнет лесом и совсем немного неприятностями.",
+  "P90 | Лесной патруль": "Окрашен в цвета хвойного леса для скрытного патрулирования береговой линии.",
+  "AK-47 | Брёвнышко": "Приклад в виде спила с годовыми кольцами. По кольцам можно узнать, сколько плотин он повидал.",
+  "FAMAS | Запруда": "Фиолетовый камуфляж ночной реки, когда вся колония выходит на укрепление дамбы.",
+  "M4A4 | Плотина": "Корпус оплетён ветками, как стенка настоящей запруды: держит воду, а заодно и цель.",
+  "M4A1-S | Тихий омут": "Бесшумный, как всплеск хвоста в глубоком омуте на рассвете.",
+  "USP-S | Бобровая хатка": "Уютное жильё с подводным входом. Отделка повторяет купол хатки, сложенный из веток и ила.",
+  "AWP | Золотой резец": "Пара позолоченных передних зубов: главный инструмент и предмет гордости каждого уважающего себя бобра.",
+  "SSG 08 | Сосновый бор": "Лёгкая винтовка из выдержанной сосны для точного контроля с вершины плотины.",
+  "Desert Eagle | Золотое бревно": "Бревно, срубленное одним ударом резцов и покрытое золотом. Тяжёлое, блестящее и в хатку не пролезает.",
+  "AK-47 | Янтарная смола": "Покрыт застывшей янтарной смолой древних сосен, переливающейся на солнце.",
+  "★ Керамбит | Острый резец": "Клинок изогнут, как оранжевый зуб бобра. Оранжевая эмаль: верный признак здорового грызуна.",
+  "★ Складной нож | Бобровый клык": "Компактный складной клинок с рукоятью из мореного дуба.",
+  "★ Штык-нож | Топор лесоруба": "Бобры предпочитают зубы, но для особых случаев держат при себе топор. Мало ли что.",
+  "★ Охотничий нож | Капкан": "Массивный клинок с зубьями на обухе — внушает уважение всему лесу.",
+  "★ Нож-бабочка | Зубастая пила": "Складной нож с зубцами, как в бобровой пасти. Распиливает всё, что плохо лежит.",
+  "★ Стилет | Щепка судьбы": "Изящный позолоченный клинок, выточенный лучшими мастерами колонии.",
+  "★ Перчатки | Бобровые лапы": "Тёплые перчатки с коготками. Идеальны, чтобы таскать брёвна и не занозить ладони.",
+  "★ Перчатки | Королевский мех": "Белоснежные перчатки с золотыми манжетами для торжественных церемоний у главной запруды.",
+  "★ Коготь | Хозяин плотины": "Говорят, его носит тот, кто решает, когда в запруде поднимется вода. Корона прилагается.",
+  "★ Фанга | Корона на пне": "Корона, оставленная на пне: сюда приходят присягать новому королю бобров. Пень старше самой плотины.",
+  "★ StatTrak™ AWP | Бобёр-император": "Единственный в своём роде: бобёр в короне, повелитель всех запруд. Счётчик StatTrak™ считает каждое поваленное дерево."
+};
+const BASE_NAMES = new Set(ALL_SKINS.map(s => s[0]));
+
+const MUS_COLS = 3, MUS_CARD_W = 160, MUS_CARD_H = 98, MUS_GAP = 8;
+const MUS_W = MUS_COLS * MUS_CARD_W + (MUS_COLS + 1) * MUS_GAP;
+
+function museum_lore(name) {
+  if (MUSEUM_LORE[name]) return MUSEUM_LORE[name];
+  if (name.startsWith("★ Улучшенный")) {
+    return "Улучшенная копия легендарного предмета. В обычном каталоге таких нет: она появляется только после очень мощного апгрейда.";
+  }
+  if (name.includes("раритет")) {
+    return "Редкая вещь из удачного контракта: бобры сложили три предмета в один, и вышло нечто невероятное.";
+  }
+  return "Загадочный экспонат без записей в каталоге.";
+}
+
+function rate(value) {
+  const s = (value < 10 ? value.toFixed(2) : value.toFixed(1)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s;
+}
+
+function case_rtp(name) {
+  const [price, pool] = CASES[name];
+  const total_w = pool.reduce((acc, [, w]) => acc + w, 0);
+  const ev = pool.reduce((acc, [p, w]) => acc + p * w, 0) / total_w;
+  return (100 * ev) / price;
+}
+
+function find_upgrade_reward(skins, mult) {
+  const total = skins.reduce((acc, s) => acc + s[1], 0);
+  const target = Math.max(Math.trunc(total * mult), total + 1);
+  for (const s of ALL_SKINS) {
+    if (s[1] >= target) return s;
+  }
+  const best = skins.reduce((a, b) => (b[1] > a[1] ? b : a));
+  const base = best[0].replace("★ Улучшенный ", "").replace(/^★ /, "");
+  return [`★ Улучшенный ${base}`, target, "#ffd700"];
+}
+
+function upgrade_chance(price, reward_price) {
+  const pct = (100 * UPGRADE_RTP * price) / reward_price;
+  return Math.round(Math.min(95.0, Math.max(1.0, pct)) * 10) / 10;
+}
+
+function contract_reward(total, factor) {
+  const value = Math.trunc(total * factor);
+  if (value > ALL_SKINS[ALL_SKINS.length - 1][1]) {
+    return ["★ Контрактный раритет", value, "#d32ce6"];
+  }
+  const eligible = ALL_SKINS.filter(s => s[1] <= value);
+  return eligible.length ? eligible[eligible.length - 1] : ALL_SKINS[0];
+}
+
+// ---------------------------------------------------------------------------
+// Главный класс приложения
+// ---------------------------------------------------------------------------
+class BoberDrop {
+  constructor() {
+    this.balance = 1000;
+    this.inventory = [];
+    this.selectedIndices = new Set();
+    this.openedCount = 0;
+
+    this.isSpinning = false;
+    this.isUpgrading = false;
+    this.currentCaseName = Object.keys(CASES)[0];
+    this.tapeItems = [];
+    this.currentOffset = 0;
+    this.targetOffset = 0;
+    this.spinStart = 0;
+    this.fastOpen = false;
+
+    this.selectedTargetSkin = null;
+    this.upgPct = 0;
+    this.upgCurrentAngle = 0.0;
+    this.upgTargetAngle = 0.0;
+    this.upgPendingResult = null;
+    this.upgFrozenPlan = null;
+
+    this._spinRaf = null;
+    this._upgRaf = null;
+    this._tapePos = 0;
+
+    // Музей
+    this.museum = {};
+    this.museumExtra = {};
+    this.museumDesc = true;
+    this.museumSel = null;
+    this.museumHitboxes = [];
+
+    // Тайкон
+    this.tycLevels = new Array(BUILDINGS.length).fill(0);
+    this.clickLvl = 0;
+    this.bonusLvl = 0;
+    this.tycAcc = 0.0;
+    this.tycLog = [];
+    this._tycLast = performance.now() / 1000;
+    this.heapPulse = 0;
+    this.floats = [];
+    this.trashParticles = [];
+
+    this.loadProgress();
+    this.initDOM();
+    this.selectCase(this.currentCaseName, false);
+    this.refreshTycoonUi();
+    this.updateMuseumTab();
+    this.renderInventoryList();
+    this.updateUiCounters();
+    this.updateSkinPreview();
+    this.refreshUpgradePreview();
+
+    setInterval(() => this.tycoonTick(), TYCOON_TICK_MS);
+    setInterval(() => this.saveProgress(), 5000);
+    window.addEventListener("resize", () => this.onResize());
+  }
+
+  saveProgress() {
+    try {
+      const data = {
+        balance: this.balance,
+        inventory: this.inventory,
+        openedCount: this.openedCount,
+        currentCaseName: this.currentCaseName,
+        fastOpen: this.fastOpen,
+        museum: this.museum,
+        museumExtra: this.museumExtra,
+        tycLevels: this.tycLevels,
+        clickLvl: this.clickLvl,
+        bonusLvl: this.bonusLvl
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    } catch (_) {}
+  }
+
+  loadProgress() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (typeof d.balance === "number") this.balance = d.balance;
+      if (Array.isArray(d.inventory)) this.inventory = d.inventory;
+      if (typeof d.openedCount === "number") this.openedCount = d.openedCount;
+      if (d.currentCaseName && CASES[d.currentCaseName]) this.currentCaseName = d.currentCaseName;
+      if (typeof d.fastOpen === "boolean") this.fastOpen = d.fastOpen;
+      if (d.museum && typeof d.museum === "object") this.museum = d.museum;
+      if (d.museumExtra && typeof d.museumExtra === "object") this.museumExtra = d.museumExtra;
+      if (Array.isArray(d.tycLevels) && d.tycLevels.length === BUILDINGS.length) {
+        this.tycLevels = d.tycLevels;
+      }
+      if (typeof d.clickLvl === "number") this.clickLvl = d.clickLvl;
+      if (typeof d.bonusLvl === "number") this.bonusLvl = d.bonusLvl;
+    } catch (_) {}
+  }
+
+  resetProgress() {
+    if (this.isSpinning || this.isUpgrading) return;
+    this.showConfirm("Сбросить весь прогресс, инвентарь, тайкон и музей?", () => {
+      localStorage.removeItem(SAVE_KEY);
+      this.balance = 1000;
+      this.inventory = [];
+      this.selectedIndices.clear();
+      this.openedCount = 0;
+      this.currentCaseName = Object.keys(CASES)[0];
+      this.fastOpen = false;
+      this.museum = {};
+      this.museumExtra = {};
+      this.museumSel = null;
+      this.tycLevels = new Array(BUILDINGS.length).fill(0);
+      this.clickLvl = 0;
+      this.bonusLvl = 0;
+      this.tycAcc = 0;
+      this.selectedTargetSkin = null;
+
+      this.updateFastBtn();
+      this.selectCase(this.currentCaseName, false);
+      this.renderInventoryList();
+      this.updateUiCounters();
+      this.updateSkinPreview();
+      this.refreshUpgradePreview();
+      this.updateMuseumTab();
+      this.saveProgress();
+    });
+  }
+
+  onResize() {
+    this.resizeRouletteCanvas();
+    this.drawTape(this.currentOffset);
+  }
+
+  resizeRouletteCanvas() {
+    if (!this.rouletteCanvas) return;
+    const containerW = this.rouletteCanvas.parentElement ? this.rouletteCanvas.parentElement.clientWidth : 800;
+    const targetW = Math.min(800, Math.max(300, containerW));
+    if (this.rouletteCanvas.width !== targetW) {
+      this.rouletteCanvas.width = targetW;
+      this.canvasW = targetW;
+    }
+  }
+
+  initDOM() {
+    document.getElementById("verLabel").textContent = `v${APP_VERSION}`;
+    document.getElementById("resetSaveBtn").addEventListener("click", () => this.resetProgress());
+
+    const logoCv = document.getElementById("logoCanvas");
+    const logoCtx = logoCv.getContext("2d");
+    _beaver_face(new Pen(logoCtx, 22, 22, 0.85, BG0));
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "cases") {
+          this.resizeRouletteCanvas();
+          this.drawTape(this.currentOffset);
+        } else if (btn.dataset.tab === "museum") {
+          this.updateMuseumTab();
+        } else if (btn.dataset.tab === "upgrade") {
+          this.refreshUpgradePreview();
+        }
+      });
+    });
+
+    // Кейсы
+    this.buildCaseCards();
+    this.rouletteCanvas = document.getElementById("rouletteCanvas");
+    this.rouletteCtx = this.rouletteCanvas.getContext("2d");
+    this.canvasW = 800;
+    this.canvasH = 140;
+    this.resizeRouletteCanvas();
+
+    document.getElementById("openCaseBtn").addEventListener("click", () => this.startSpin());
+    document.getElementById("contentsBtn").addEventListener("click", () => this.showCaseContents());
+    document.getElementById("fastBtn").addEventListener("click", () => {
+      this.fastOpen = !this.fastOpen;
+      this.updateFastBtn();
+      this.saveProgress();
+    });
+    this.updateFastBtn();
+
+    // Апгрейд
+    const multRow = document.getElementById("multRow");
+    this.multBtns = [];
+    for (const mult of UPGRADE_MULTS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "mult-btn";
+      b.textContent = `×${mult}`;
+      b.addEventListener("click", () => {
+        if (this.isUpgrading || this.isSpinning) return;
+        const skins = this.getSelectedSkins();
+        if (!skins.length) {
+          this.showMessage("Выбор предметов", "Сначала выберите один или несколько скинов в инвентаре ниже!");
+          return;
+        }
+        this.selectedTargetSkin = find_upgrade_reward(skins, mult);
+        this.refreshUpgradePreview();
+      });
+      multRow.appendChild(b);
+      this.multBtns.push([mult, b]);
+    }
+    document.getElementById("upgBtn").addEventListener("click", () => this.doUpgrade());
+    document.getElementById("upgAllBtn").addEventListener("click", () => this.selectAllSkins());
+    document.getElementById("upgClearBtn").addEventListener("click", () => {
+      if (this.isUpgrading || this.isSpinning) return;
+      this.selectedIndices.clear();
+      this.selectedTargetSkin = null;
+      this.renderInventoryList();
+      this.refreshUpgradePreview();
+    });
+
+    // Тайкон
+    this.heapCanvas = document.getElementById("heapCanvas");
+    this.heapCtx = this.heapCanvas.getContext("2d");
+    this.heapCanvas.addEventListener("click", e => {
+      const rect = this.heapCanvas.getBoundingClientRect();
+      this.tycoonClick(e.clientX - rect.left, e.clientY - rect.top);
+    });
+    this.drawHeap();
+
+    const tycGrid = document.getElementById("tycGrid");
+    this.tycButtons = [];
+    const items = BUILDINGS.map((_, i) => ["b", i]);
+    items.push(["click", 0], ["bonus", 0]);
+    for (const [kind, i] of items) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tyc-btn";
+      btn.addEventListener("click", () => this.tycoonBuy(kind, i));
+      tycGrid.appendChild(btn);
+      this.tycButtons.push([kind, i, btn]);
+    }
+
+    // Музей
+    this.musCanvas = document.getElementById("musCanvas");
+    this.musCtx = this.musCanvas.getContext("2d");
+    this.musDetailCanvas = document.getElementById("musDetailCanvas");
+    this.musDetailCtx = this.musDetailCanvas.getContext("2d");
+    this.musBarCanvas = document.getElementById("musBarCanvas");
+    this.musBarCtx = this.musBarCanvas.getContext("2d");
+
+    document.getElementById("musSortBtn").addEventListener("click", () => {
+      this.museumDesc = !this.museumDesc;
+      document.getElementById("musScrollBox").scrollTop = 0;
+      this.updateMuseumTab();
+    });
+    this.musCanvas.addEventListener("click", e => {
+      const rect = this.musCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      for (const hb of this.museumHitboxes) {
+        if (mx >= hb.x && mx <= hb.x + hb.w && my >= hb.y && my <= hb.y + hb.h) {
+          this.museumSel = hb.name;
+          this.drawMuseum();
+          this.drawMuseumDetail();
+          break;
+        }
+      }
+    });
+
+    // Инвентарь
+    this.skinPreviewCanvas = document.getElementById("skinPreviewCanvas");
+    this.skinPreviewCtx = this.skinPreviewCanvas.getContext("2d");
+
+    document.getElementById("sellSelBtn").addEventListener("click", () => this.sellSelected());
+    document.getElementById("sellAllBtn").addEventListener("click", () => this.sellAll());
+    document.getElementById("contractBtn").addEventListener("click", () => this.tradeUpContract());
+
+    // Модальные окна
+    document.getElementById("modalCloseBtn").addEventListener("click", () => this.closeContentsModal());
+    document.getElementById("contentsModal").addEventListener("click", e => {
+      if (e.target.id === "contentsModal") this.closeContentsModal();
+    });
+    document.getElementById("msgOkBtn").addEventListener("click", () => this.closeMessage());
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        this.closeContentsModal();
+        this.closeMessage();
+      }
+    });
+  }
+
+  showMessage(title, text) {
+    document.getElementById("msgTitle").textContent = title;
+    document.getElementById("msgText").textContent = text;
+    const foot = document.getElementById("msgFoot");
+    foot.innerHTML = `<button type="button" class="btn btn-red" id="msgOkBtnDyn" style="padding:6px 18px;font-size:13px;">ОК</button>`;
+    document.getElementById("msgOkBtnDyn").addEventListener("click", () => this.closeMessage());
+    document.getElementById("msgModal").classList.add("open");
+  }
+
+  showConfirm(text, onYes) {
+    document.getElementById("msgTitle").textContent = "Подтверждение";
+    document.getElementById("msgText").textContent = text;
+    const foot = document.getElementById("msgFoot");
+    foot.innerHTML = `
+      <button type="button" class="btn btn-neutral" id="msgCancelBtn" style="padding:6px 14px;font-size:13px;">Отмена</button>
+      <button type="button" class="btn btn-red" id="msgYesBtn" style="padding:6px 16px;font-size:13px;">Сбросить</button>
+    `;
+    document.getElementById("msgCancelBtn").addEventListener("click", () => this.closeMessage());
+    document.getElementById("msgYesBtn").addEventListener("click", () => {
+      this.closeMessage();
+      onYes();
+    });
+    document.getElementById("msgModal").classList.add("open");
+  }
+
+  closeMessage() {
+    document.getElementById("msgModal").classList.remove("open");
+  }
+
+  // -------------------------------------------------------------------------
+  // Карточки кейсов и рулетка
+  // -------------------------------------------------------------------------
+  buildCaseCards() {
+    const row = document.getElementById("caseCardsRow");
+    row.innerHTML = "";
+    this.caseCanvases = new Map();
+    for (const name of Object.keys(CASES)) {
+      const c = document.createElement("canvas");
+      c.width = CASE_W;
+      c.height = CASE_H;
+      c.className = "case-card-canvas";
+      c.addEventListener("click", e => {
+        const rect = c.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (x > CASE_W - 34 && y < 34) {
+          this.showCaseContents(name);
+        } else {
+          this.selectCase(name);
+        }
+      });
+      c.addEventListener("mouseenter", () => this.drawCaseCard(name, true));
+      c.addEventListener("mouseleave", () => this.drawCaseCard(name, false));
+      row.appendChild(c);
+      this.caseCanvases.set(name, c);
+      this.drawCaseCard(name, false);
+    }
+  }
+
+  drawCaseCard(name, hover = false) {
+    const c = this.caseCanvases.get(name);
+    if (!c) return;
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, CASE_W, CASE_H);
+
+    const [price, pool] = CASES[name];
+    const selected = name === this.currentCaseName;
+    const border = selected ? RED : (hover ? RED_D : BORDER);
+    rrect(ctx, 2, 2, CASE_W - 2, CASE_H - 2, 14, CARD, border, 2);
+
+    const cx = CASE_W / 2, cy = 44;
+    const base = selected ? 0.78 : (hover ? 0.88 : 0.95);
+    [40, 33, 27].forEach((r, i) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = blend(RED, CARD, base - 0.05 * i);
+      ctx.fill();
+    });
+
+    const maxPrice = Math.max(...pool.map(([p]) => p));
+    const top = SKIN_BY_PRICE.get(maxPrice);
+    draw_skin_icon(ctx, top, cx, cy, 0.8, CARD);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(name, cx, 86);
+
+    ctx.fillStyle = RED_HI;
+    ctx.font = "bold 13px Arial";
+    ctx.fillText(money(price), cx, 102);
+
+    const bx = CASE_W - 20, by = 20;
+    ctx.beginPath();
+    ctx.arc(bx, by, 10, 0, Math.PI * 2);
+    ctx.fillStyle = hover ? RED_DD : BTN;
+    ctx.fill();
+    ctx.strokeStyle = RED_D;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 12px Arial";
+    ctx.fillText("i", bx, by + 0.5);
+  }
+
+  selectCase(name, doSave = true) {
+    if (this.isSpinning || this.isUpgrading) return;
+    this.currentCaseName = name;
+    const [price, pool] = CASES[name];
+    for (const cName of Object.keys(CASES)) {
+      this.drawCaseCard(cName, false);
+    }
+    document.getElementById("openCaseBtn").textContent = `ОТКРЫТЬ ЗА ${money(price)}`;
+    const maxPrice = Math.max(...pool.map(([p]) => p));
+    const top = SKIN_BY_PRICE.get(maxPrice);
+    const st = document.getElementById("statusLbl");
+    st.textContent = `Топ-дроп: ${top[0]} (${money(top[1])})`;
+    st.style.color = top[2];
+
+    this.generateTape();
+    this.currentOffset = 0;
+    this.drawTape(0);
+    if (doSave) this.saveProgress();
+  }
+
+  pickSkinFromCase() {
+    const [, pool] = CASES[this.currentCaseName];
+    const totalW = pool.reduce((acc, [, w]) => acc + w, 0);
+    let r = Math.random() * totalW;
+    for (const [price, weight] of pool) {
+      r -= weight;
+      if (r <= 0) return SKIN_BY_PRICE.get(price);
+    }
+    return SKIN_BY_PRICE.get(pool[pool.length - 1][0]);
+  }
+
+  generateTape() {
+    this.tapeItems = Array.from({ length: TOTAL_CARDS }, () => this.pickSkinFromCase());
+    this._tapePos = 0;
+  }
+
+  drawTape(offset, highlightWin = false) {
+    offset = Math.round(offset);
+    this._tapePos = offset;
+    const ctx = this.rouletteCtx;
+    const w = this.canvasW, h = this.canvasH;
+    ctx.clearRect(0, 0, w, h);
+
+    const step = CARD_WIDTH + CARD_GAP;
+    const y1 = Math.floor((h - CARD_HEIGHT) / 2);
+    const y2 = y1 + CARD_HEIGHT;
+
+    for (let i = 0; i < this.tapeItems.length; i++) {
+      const x1 = i * step + 20 - offset;
+      const x2 = x1 + CARD_WIDTH;
+      if (x2 < -10 || x1 > w + 10) continue;
+
+      const skin = this.tapeItems[i];
+      const [name, price, color] = skin;
+
+      ctx.fillStyle = CARD;
+      ctx.fillRect(x1, y1, CARD_WIDTH, CARD_HEIGHT);
+      ctx.strokeStyle = (highlightWin && i === WIN_INDEX) ? RED_HI : BORDER;
+      ctx.lineWidth = (highlightWin && i === WIN_INDEX) ? 3 : 1;
+      ctx.strokeRect(x1, y1, CARD_WIDTH, CARD_HEIGHT);
+
+      ctx.fillStyle = color;
+      ctx.fillRect(x1, y2 - 7, CARD_WIDTH, 7);
+
+      draw_skin_icon(ctx, skin, x1 + CARD_WIDTH / 2, y1 + 38, 0.95, CARD);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px Arial";
+      ctx.textAlign = "center";
+      wrapText(ctx, name, x1 + CARD_WIDTH / 2, y1 + 83, CARD_WIDTH - 12, 13, "middle");
+
+      ctx.fillStyle = MUTED;
+      ctx.font = "12px Arial";
+      ctx.textBaseline = "middle";
+      ctx.fillText(money(price), x1 + CARD_WIDTH / 2, y2 - 17);
+    }
+
+    const cx = Math.floor(w / 2);
+    ctx.strokeStyle = RED_DD;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(cx, 0);
+    ctx.lineTo(cx, h);
+    ctx.stroke();
+
+    ctx.strokeStyle = RED_HI;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, 0);
+    ctx.lineTo(cx, h);
+    ctx.stroke();
+
+    ctx.fillStyle = RED_HI;
+    ctx.beginPath();
+    ctx.moveTo(cx - 10, 0);
+    ctx.lineTo(cx + 10, 0);
+    ctx.lineTo(cx, 13);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx - 10, h);
+    ctx.lineTo(cx + 10, h);
+    ctx.lineTo(cx, h - 13);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  continueTape() {
+    const step = CARD_WIDTH + CARD_GAP;
+    const pos = Math.round(this._tapePos);
+    const first = Math.max(0, Math.floor((pos - 20 - CARD_WIDTH) / step) + 1);
+    const count = Math.floor(this.canvasW / step) + 2;
+    const carried = this.tapeItems.slice(first, first + count);
+    const items = Array.from({ length: TOTAL_CARDS }, () => this.pickSkinFromCase());
+    for (let i = 0; i < carried.length && i < items.length; i++) {
+      items[i] = carried[i];
+    }
+    this.tapeItems = items;
+    return pos - first * step;
+  }
+
+  updateFastBtn() {
+    const btn = document.getElementById("fastBtn");
+    if (this.fastOpen) {
+      btn.textContent = "⚡ Фаст-открытие: ВКЛ";
+      btn.classList.add("on");
+    } else {
+      btn.textContent = "⚡ Фаст-открытие: ВЫКЛ";
+      btn.classList.remove("on");
+    }
+  }
+
+  spinTargetOffset(jitter) {
+    const step = CARD_WIDTH + CARD_GAP;
+    return (WIN_INDEX * step + 20 + Math.floor(CARD_WIDTH / 2)) - Math.floor(this.canvasW / 2) + jitter;
+  }
+
+  startSpin() {
+    if (this.isSpinning || this.isUpgrading) return;
+    const [price] = CASES[this.currentCaseName];
+    if (this.balance < price) {
+      this.showMessage("Нет денег", "Заработайте во вкладке «Тайкон» или продайте скины!");
+      return;
+    }
+
+    this.balance -= price;
+    this.openedCount += 1;
+    this.updateUiCounters();
+    this.saveProgress();
+
+    const startOffset = this.continueTape();
+
+    if (this.fastOpen) {
+      this.targetOffset = this.spinTargetOffset(0);
+      this.currentOffset = this.targetOffset;
+      this.drawTape(this.targetOffset, false);
+      this.finishSpin();
+      return;
+    }
+
+    this.isSpinning = true;
+    document.getElementById("openCaseBtn").disabled = true;
+    const st = document.getElementById("statusLbl");
+    st.textContent = "Открываем кейс...";
+    st.style.color = RED_HI;
+
+    const jitter = Math.floor(Math.random() * (JITTER * 2 + 1)) - JITTER;
+    this.targetOffset = this.spinTargetOffset(jitter);
+    this.spinStart = startOffset;
+    this.currentOffset = startOffset;
+    this.drawTape(startOffset, false);
+
+    this._spinT0 = performance.now() / 1000;
+    const stepAnim = () => {
+      const t = (performance.now() / 1000 - this._spinT0) / SPIN_DURATION;
+      if (t >= 1) {
+        this.currentOffset = this.targetOffset;
+        this.drawTape(this.currentOffset, false);
+        this._spinRaf = null;
+        this.finishSpin();
+        return;
+      }
+      this.currentOffset = this.spinStart + (this.targetOffset - this.spinStart) * spin_ease(t);
+      this.drawTape(this.currentOffset, false);
+      this._spinRaf = requestAnimationFrame(stepAnim);
+    };
+    this._spinRaf = requestAnimationFrame(stepAnim);
+  }
+
+  finishSpin() {
+    this.isSpinning = false;
+    document.getElementById("openCaseBtn").disabled = false;
+
+    const won = this.tapeItems[WIN_INDEX];
+    this.drawTape(this.currentOffset, true);
+    const isNew = this.addToInventory(won, "case");
+    const st = document.getElementById("statusLbl");
+    st.textContent = `Выпало: ${won[0]} (${money(won[1])})!` + (isNew ? " · 🏛️ Новый экспонат!" : "");
+    st.style.color = won[2];
+    this.refreshUpgradePreview();
+    this.saveProgress();
+  }
+
+  // -------------------------------------------------------------------------
+  // Апгрейдер (в стиле мусор-дроп)
+  // -------------------------------------------------------------------------
+  getSelectedSkins() {
+    const idxs = Array.from(this.selectedIndices).sort((a, b) => a - b);
+    return idxs.map(i => this.inventory[i]).filter(Boolean);
+  }
+
+  getValidUpgradeTargets(total) {
+    if (total <= 0) return [];
+    const list = ALL_SKINS.filter(s => s[1] > total);
+    if (list.length > 0) return list;
+    const skins = this.getSelectedSkins();
+    if (!skins.length) return [];
+    const best = skins.reduce((a, b) => (b[1] > a[1] ? b : a));
+    const base = best[0].replace("★ Улучшенный ", "").replace(/^★ /, "");
+    return [[`★ Улучшенный ${base}`, Math.max(total + 1, Math.trunc(total * 2)), "#ffd700"]];
+  }
+
+  upgradePlan() {
+    const skins = this.getSelectedSkins();
+    if (!skins.length) return null;
+    const total = skins.reduce((acc, s) => acc + s[1], 0);
+    const validTargets = this.getValidUpgradeTargets(total);
+    if (!validTargets.length) return null;
+
+    let reward = this.selectedTargetSkin;
+    if (!reward || reward[1] <= total) {
+      reward = validTargets[0];
+      this.selectedTargetSkin = reward;
+    }
+    return [skins, total, reward, upgrade_chance(total, reward[1])];
+  }
+
+  setCircleRingVisual(pct) {
+    const arc = document.getElementById("ringWinArc");
+    const frac = Math.max(0, Math.min(1, pct / 100));
+    arc.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - frac)}`;
+  }
+
+  setNeedleAngle(deg) {
+    document.getElementById("needlePivot").style.transform = `rotate(${deg}deg)`;
+  }
+
+  drawUpgradeUI() {
+    const plan = this.isUpgrading ? this.upgFrozenPlan : this.upgradePlan();
+
+    const inCv = document.getElementById("upgInCanvas");
+    const inCtx = inCv.getContext("2d");
+    inCtx.clearRect(0, 0, 54, 54);
+
+    const outCv = document.getElementById("upgOutCanvas");
+    const outCtx = outCv.getContext("2d");
+    outCtx.clearRect(0, 0, 54, 54);
+
+    const targetListEl = document.getElementById("targetList");
+    targetListEl.innerHTML = "";
+
+    if (!plan) {
+      document.getElementById("upgInputCount").textContent = "0 шт.";
+      document.getElementById("upgInName").textContent = "Не выбрано";
+      document.getElementById("upgInSub").textContent = "Нажми на скин в инвентаре";
+      document.getElementById("upgOutName").textContent = "Не выбрано";
+      document.getElementById("upgOutSub").textContent = "Сначала выбери свои скины";
+      document.getElementById("upgTargetBadge").textContent = "—";
+      document.getElementById("upgChanceText").textContent = "0%";
+      document.getElementById("upgMultText").textContent = "×0.0";
+      this.setCircleRingVisual(0);
+      targetListEl.innerHTML = `<div style="font-size:11px;color:var(--muted);padding:6px;">Выберите один или несколько скинов в инвентаре ниже.</div>`;
+      return;
+    }
+
+    const [skins, total, reward, pct] = plan;
+    const bestInput = skins.reduce((a, b) => (b[1] > a[1] ? b : a));
+    draw_skin_icon(inCtx, bestInput, 27, 27, 0.85, BG0);
+
+    document.getElementById("upgInputCount").textContent = `${skins.length} шт.`;
+    document.getElementById("upgInName").textContent = skins.length === 1 ? skins[0][0] : `Выбрано скинов: ${skins.length}`;
+    document.getElementById("upgInName").style.color = skins.length === 1 ? skins[0][2] : "#ffffff";
+    document.getElementById("upgInSub").textContent = `Сумма: ${money(total)}`;
+
+    draw_skin_icon(outCtx, reward, 27, 27, 0.85, BG0);
+    document.getElementById("upgOutName").textContent = reward[0];
+    document.getElementById("upgOutName").style.color = reward[2];
+    document.getElementById("upgOutSub").textContent = `${money(reward[1])} · шанс ${pct}%`;
+    document.getElementById("upgTargetBadge").textContent = `×${(reward[1] / total).toFixed(1)}`;
+
+    document.getElementById("upgChanceText").textContent = `${pct}%`;
+    document.getElementById("upgMultText").textContent = `×${(reward[1] / total).toFixed(2)}`;
+    this.setCircleRingVisual(pct);
+
+    const validTargets = this.getValidUpgradeTargets(total);
+    for (const tSkin of validTargets) {
+      const tPct = upgrade_chance(total, tSkin[1]);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.disabled = this.isUpgrading || this.isSpinning;
+      btn.className = "target-item" + (tSkin[0] === reward[0] && tSkin[1] === reward[1] ? " selected" : "");
+
+      btn.innerHTML = `
+        <div class="target-left">
+          <canvas width="30" height="30" style="flex-shrink:0;"></canvas>
+          <span class="target-name" style="color:${tSkin[2]};">${tSkin[0]}</span>
+        </div>
+        <div class="target-right">
+          <div class="target-price">${money(tSkin[1])}</div>
+          <div class="target-pct">${tPct}%</div>
+        </div>
+      `;
+      const miniCtx = btn.querySelector("canvas").getContext("2d");
+      draw_skin_icon(miniCtx, tSkin, 15, 15, 0.48, BG0);
+
+      btn.addEventListener("click", () => {
+        if (this.isUpgrading || this.isSpinning) return;
+        this.selectedTargetSkin = tSkin;
+        this.refreshUpgradePreview();
+      });
+      targetListEl.appendChild(btn);
+    }
+  }
+
+  selectAllSkins() {
+    if (this.isUpgrading || this.isSpinning) return;
+    this.selectedIndices.clear();
+    for (let i = 0; i < this.inventory.length; i++) {
+      this.selectedIndices.add(i);
+    }
+    this.renderInventoryList();
+    this.refreshUpgradePreview();
+  }
+
+  refreshUpgradePreview() {
+    this.updateSkinPreview();
+    if (this.isUpgrading) return;
+    const plan = this.upgradePlan();
+    const st = document.getElementById("upgStatus");
+    if (plan) {
+      const [skins, total, reward, pct] = plan;
+      this.upgPct = pct;
+      st.textContent = `${skins.length} шт. на ${money(total)} → ${reward[0]} (${money(reward[1])}) · Шанс успеха: ${pct}%`;
+    } else {
+      this.upgPct = 0;
+      st.textContent = "Выберите скины в инвентаре ниже и цель справа — шанс рассчитается автоматически";
+    }
+    st.style.color = MUTED;
+    this.setNeedleAngle(0);
+    this.drawUpgradeUI();
+  }
+
+  setUpgradeControls(enabled) {
+    document.getElementById("upgBtn").disabled = !enabled;
+    document.getElementById("upgAllBtn").disabled = !enabled;
+    document.getElementById("upgClearBtn").disabled = !enabled;
+    for (const [, btn] of this.multBtns) {
+      btn.disabled = !enabled;
+    }
+  }
+
+  doUpgrade() {
+    if (this.isUpgrading || this.isSpinning) return;
+    const plan = this.upgradePlan();
+    if (!plan) {
+      this.showMessage("Выбор предметов", "Выберите в инвентаре ниже один или несколько скинов!");
+      return;
+    }
+
+    const [skins, total, reward, winPct] = plan;
+    const sel = Array.from(this.selectedIndices).sort((a, b) => b - a);
+    const roll = Math.random() * 100;
+
+    for (const idx of sel) {
+      this.removeFromInventory(idx);
+    }
+    this.saveProgress();
+
+    this.isUpgrading = true;
+    this.upgFrozenPlan = plan;
+    this.setUpgradeControls(false);
+    const st = document.getElementById("upgStatus");
+    st.textContent = "Стрелка раскручивается...";
+    st.style.color = RED_HI;
+
+    this.upgPct = winPct;
+    this.drawUpgradeUI();
+
+    const finalAngle = (roll / 100) * 360;
+    const turns = 4 + Math.floor(Math.random() * 2);
+    this.upgCurrentAngle = 0.0;
+    this.upgTargetAngle = 360 * turns + finalAngle;
+    this.upgPendingResult = [roll < winPct, skins, reward, winPct];
+
+    this._upgT0 = performance.now() / 1000;
+    const stepUpg = () => {
+      const t = (performance.now() / 1000 - this._upgT0) / UPGRADE_DURATION;
+      if (t >= 1) {
+        this.upgCurrentAngle = this.upgTargetAngle;
+        this.setNeedleAngle(this.upgCurrentAngle % 360);
+        this._upgRaf = null;
+        this.finishUpgrade();
+        return;
+      }
+      this.upgCurrentAngle = this.upgTargetAngle * spin_ease(t);
+      this.setNeedleAngle(this.upgCurrentAngle % 360);
+      this._upgRaf = requestAnimationFrame(stepUpg);
+    };
+    this._upgRaf = requestAnimationFrame(stepUpg);
+  }
+
+  finishUpgrade() {
+    this.isUpgrading = false;
+    this.upgFrozenPlan = null;
+    this.setUpgradeControls(true);
+
+    const [isWin, oldSkins, rewardSkin, pct] = this.upgPendingResult;
+    const total = oldSkins.reduce((acc, s) => acc + s[1], 0);
+    const st = document.getElementById("upgStatus");
+
+    if (isWin) {
+      const isNew = this.addToInventory(rewardSkin, "upgrade");
+      const newIdx = this.inventory.length - 1;
+      if (newIdx >= 0) {
+        this.selectedIndices.clear();
+        this.selectedIndices.add(newIdx);
+        this.renderInventoryList();
+        this.updateSkinPreview();
+      }
+      st.textContent =
+        `УСПЕХ! ${oldSkins.length} шт. на ${money(total)} превратились в ` +
+        `${rewardSkin[0]} (${money(rewardSkin[1])}) — шанс был ${pct}%` +
+        (isNew ? " · 🏛️ Новый экспонат!" : "");
+      st.style.color = "#3fb950";
+    } else {
+      st.textContent = `СГОРЕЛО! ${oldSkins.length} шт. на ${money(total)} потеряны (шанс был ${pct}%).`;
+      st.style.color = "#ff6b6b";
+    }
+    this.selectedTargetSkin = null;
+    this.drawUpgradeUI();
+    this.saveProgress();
+  }
+
+  // -------------------------------------------------------------------------
+  // Контракт 3 -> 1
+  // -------------------------------------------------------------------------
+  tradeUpContract() {
+    if (this.isSpinning || this.isUpgrading) return;
+    if (this.inventory.length < 3) {
+      this.showMessage("Мало предметов", "Для контракта нужно минимум 3 скина!");
+      return;
+    }
+
+    const sel = Array.from(this.selectedIndices);
+    let idxs;
+    if (sel.length === 3) {
+      idxs = sel;
+    } else if (sel.length === 0) {
+      idxs = this.inventory
+        .map((_, i) => i)
+        .sort((a, b) => this.inventory[a][1] - this.inventory[b][1])
+        .slice(0, 3);
+    } else {
+      this.showMessage(
+        "Контракт",
+        "Выберите ровно 3 скина (или снимите выбор — тогда возьмутся 3 самых дешёвых)."
+      );
+      return;
+    }
+
+    const used = idxs.map(i => this.inventory[i]);
+    for (const i of [...idxs].sort((a, b) => b - a)) {
+      this.removeFromInventory(i);
+    }
+
+    const total = used.reduce((acc, item) => acc + item[1], 0);
+    const factor = 0.75 + Math.random() * 0.50;
+    const resultSkin = contract_reward(total, factor);
+
+    const isNew = this.addToInventory(resultSkin, "contract");
+    this.refreshUpgradePreview();
+    this.saveProgress();
+    const msg =
+      `Вы обменяли 3 предмета на ${money(total)} и получили:\n` +
+      `${resultSkin[0]} (${money(resultSkin[1])})` +
+      (isNew ? "\n\n🏛️ Новый экспонат в музее!" : "");
+    this.showMessage("Контракт выполнен!", msg);
+  }
+
+  // -------------------------------------------------------------------------
+  // Окно "Что внутри"
+  // -------------------------------------------------------------------------
+  showCaseContents(name = null) {
+    name = name || this.currentCaseName;
+    const [price, pool] = CASES[name];
+    const totalW = pool.reduce((acc, [, w]) => acc + w, 0);
+    const items = [...pool].sort((a, b) => b[0] - a[0]);
+    const bestPrice = items[0][0];
+    const maxPct = Math.max(...pool.map(([, w]) => (100 * w) / totalW));
+    const ev = pool.reduce((acc, [p, w]) => acc + p * w, 0) / totalW;
+
+    document.getElementById("modalCaseTitle").textContent = name;
+    document.getElementById("modalCasePrice").textContent = money(price);
+    document.getElementById("modalCaseSub").textContent =
+      `Предметов: ${pool.length}   ·   Средний дроп: ${money(Math.trunc(ev))}   ·   Возврат: ${case_rtp(name).toFixed(1)}%`;
+
+    const grid = document.getElementById("modalCaseGrid");
+    grid.innerHTML = "";
+    for (const [sp, w] of items) {
+      const skin = SKIN_BY_PRICE.get(sp);
+      const pct = (100 * w) / totalW;
+      const cv = document.createElement("canvas");
+      cv.width = CONT_W;
+      cv.height = CONT_H;
+      const ctx = cv.getContext("2d");
+
+      rrect(ctx, 2, 2, CONT_W - 2, CONT_H - 2, 12, CARD, blend(skin[2], CARD, 0.45), 2);
+      draw_skin_icon(ctx, skin, 50, 44, 0.95, CARD);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px Arial";
+      ctx.textAlign = "left";
+      wrapText(ctx, skin[0], 96, 14, CONT_W - 104, 13, "top");
+
+      ctx.fillStyle = skin[2];
+      ctx.font = "bold 13px Arial";
+      ctx.textBaseline = "middle";
+      ctx.fillText(money(sp), 96, 60);
+
+      ctx.fillStyle = TEXT;
+      ctx.font = "bold 12px Arial";
+      ctx.fillText(`Шанс: ${fmt_pct(pct)}`, 96, 78);
+
+      const bx1 = 12, bx2 = CONT_W - 12, by = 98;
+      ctx.fillStyle = BORDER;
+      ctx.fillRect(bx1, by, bx2 - bx1, 5);
+      ctx.fillStyle = RED;
+      ctx.fillRect(bx1, by, ((bx2 - bx1) * pct) / maxPct, 5);
+
+      if (sp === bestPrice) {
+        rrect(ctx, 8, 6, 40, 20, 5, RED, "");
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 10px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("ТОП", 28, 16);
+      }
+
+      grid.appendChild(cv);
+    }
+
+    const pickBtn = document.getElementById("modalPickBtn");
+    pickBtn.textContent = `Открыть этот кейс · ${money(price)}`;
+    pickBtn.onclick = () => {
+      this.selectCase(name);
+      this.closeContentsModal();
+    };
+
+    document.getElementById("contentsModal").classList.add("open");
+  }
+
+  closeContentsModal() {
+    document.getElementById("contentsModal").classList.remove("open");
+  }
+
+  // -------------------------------------------------------------------------
+  // Превью выбранного скина в инвентаре
+  // -------------------------------------------------------------------------
+  updateSkinPreview() {
+    const ctx = this.skinPreviewCtx;
+    const w = 170, h = 124;
+    ctx.clearRect(0, 0, w, h);
+
+    const sel = Array.from(this.selectedIndices);
+    if (sel.length === 1 && this.inventory[sel[0]]) {
+      const skin = this.inventory[sel[0]];
+      draw_skin_icon(ctx, skin, Math.floor(w / 2), 44, 1.05, BG0);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px Arial";
+      ctx.textAlign = "center";
+      wrapText(ctx, skin[0], Math.floor(w / 2), 92, w - 12, 13, "middle");
+
+      ctx.fillStyle = skin[2];
+      ctx.font = "bold 13px Arial";
+      ctx.textBaseline = "middle";
+      ctx.fillText(money(skin[1]), Math.floor(w / 2), 114);
+    } else if (sel.length > 1) {
+      const total = sel.reduce((acc, i) => acc + (this.inventory[i] ? this.inventory[i][1] : 0), 0);
+      ctx.fillStyle = TEXT;
+      ctx.font = "bold 16px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`Выбрано: ${sel.length}`, Math.floor(w / 2), 50);
+
+      ctx.fillStyle = "#3fb950";
+      ctx.font = "bold 15px Arial";
+      ctx.fillText(money(total), Math.floor(w / 2), 76);
+    } else {
+      ctx.fillStyle = "#6e7681";
+      ctx.font = "13px Arial";
+      ctx.textAlign = "center";
+      wrapText(ctx, "Выберите скин в инвентаре", Math.floor(w / 2), 62, w - 20, 16, "middle");
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Тайкон (Бобрик роется в мусорном баке)
+  // -------------------------------------------------------------------------
+  drawHeap() {
+    const ctx = this.heapCtx;
+    ctx.clearRect(0, 0, 230, 205);
+
+    const dig = this.heapPulse > 0;
+    const shakeX = dig ? (this.heapPulse % 2 === 0 ? -2.5 : 2.5) : 0;
+    const diveY = this.heapPulse * 2.2;
+
+    for (const [r, t] of [[102, 0.93], [82, 0.88], [62, 0.82]]) {
+      ctx.beginPath();
+      ctx.arc(115, 118, r, 0, Math.PI * 2);
+      ctx.fillStyle = blend(RED, BG0, t);
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.ellipse(115, 180, 92, 16, 0, 0, Math.PI * 2);
+    ctx.fillStyle = CARD;
+    ctx.fill();
+
+    // Откинутая крышка мусорного бака
+    ctx.save();
+    ctx.translate(166 + shakeX, 92);
+    ctx.rotate(dig ? 0.58 : 0.42);
+    ctx.fillStyle = "#334155";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, -4, -6, 56, 10, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#94a3b8";
+    ctx.beginPath();
+    ctx.moveTo(18, -6);
+    ctx.lineTo(18, -11);
+    ctx.lineTo(32, -11);
+    ctx.lineTo(32, -6);
+    ctx.stroke();
+    ctx.restore();
+
+    // Куча мусора на верхушке бака
+    ctx.fillStyle = "#4d7c0f";
+    ctx.beginPath();
+    ctx.arc(82 + shakeX, 91, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#a16207";
+    ctx.beginPath();
+    ctx.arc(150 + shakeX, 92, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(76 + shakeX, 82 - diveY * 0.5);
+    ctx.rotate(-0.35);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-8, -5, 16, 11);
+    ctx.strokeRect(-8, -5, 16, 11);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(154 + shakeX, 85 - diveY * 0.4);
+    ctx.rotate(0.4);
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    ctx.moveTo(-8, 4);
+    ctx.quadraticCurveTo(0, -8, 10, 3);
+    ctx.quadraticCurveTo(0, -2, -8, 4);
+    ctx.fill();
+    ctx.restore();
+
+    // Бобрик, роющийся головой вниз в баке
+    ctx.save();
+    ctx.translate(115 + shakeX, 84 + diveY);
+
+    ctx.fillStyle = "#6b4226";
+    ctx.strokeStyle = "#2d1a0e";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 23, 18, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#d99b82";
+    ctx.strokeStyle = "#5c3322";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(-18, 4, 7, 4, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(18, 4, 7, 4, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Широкий бобровый хвост
+    ctx.save();
+    ctx.translate(0, -10);
+    ctx.rotate(dig ? (this.heapPulse % 2 === 0 ? -0.32 : 0.32) : -0.14);
+    ctx.fillStyle = "#4a3728";
+    ctx.strokeStyle = "#1f1610";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, -15, 11, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#2d2118";
+    ctx.lineWidth = 1;
+    for (const dy of [-22, -16, -10]) {
+      ctx.beginPath();
+      ctx.moveTo(-7, dy);
+      ctx.lineTo(7, dy);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(0, -28);
+    ctx.lineTo(0, -4);
+    ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+
+    // Корпус мусорного бака
+    const bx = 62 + shakeX, by = 92, bw = 106, bh = 86;
+    const grad = ctx.createLinearGradient(bx, by, bx + bw, by);
+    grad.addColorStop(0, "#1e293b");
+    grad.addColorStop(0.32, "#475569");
+    grad.addColorStop(0.72, "#334155");
+    grad.addColorStop(1, "#0f172a");
+
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = "#090d16";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + bw, by);
+    ctx.lineTo(bx + bw - 8, by + bh);
+    ctx.lineTo(bx + 8, by + bh);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 2;
+    for (const rx of [bx + 24, bx + 44, bx + 62, bx + 82]) {
+      ctx.beginPath();
+      ctx.moveTo(rx, by + 13);
+      ctx.lineTo(rx + (rx < 115 ? 2 : -2), by + bh - 9);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "#64748b";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, bx - 5, by - 4, bw + 10, 9, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Разлетающиеся частицы мусора при клике
+    for (const p of this.trashParticles) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.sz / 2, -p.sz / 2, p.sz, p.sz * 0.7);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = MUTED;
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("КЛИКАЙ ПО БАКУ!", 115, 195);
+
+    for (const f of this.floats) {
+      ctx.fillStyle = f.color;
+      ctx.font = "bold 15px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(f.text, f.x, f.y);
+    }
+  }
+
+  clickPower() {
+    return 1 + CLICK_STEP * this.clickLvl;
+  }
+
+  passiveIncome() {
+    const base = this.tycLevels.reduce((acc, lvl, i) => acc + lvl * BUILDINGS[i][2], 0);
+    return Math.min(TYCOON_RATE_CAP, base * (1 + BONUS_STEP * this.bonusLvl));
+  }
+
+  tycoonBudget() {
+    const now = performance.now() / 1000;
+    this.tycLog = this.tycLog.filter(([t]) => now - t < 1.0);
+    const spent = this.tycLog.reduce((acc, [, a]) => acc + a, 0);
+    return Math.max(0, TYCOON_RATE_CAP - spent);
+  }
+
+  tycoonEarn(amount) {
+    const give = Math.min(Math.trunc(amount), this.tycoonBudget());
+    if (give > 0) {
+      this.tycLog.push([performance.now() / 1000, give]);
+      this.balance += give;
+    }
+    return give;
+  }
+
+  tycoonCost(kind, i) {
+    if (kind === "b") {
+      if (this.tycLevels[i] >= BUILDINGS[i][3]) return null;
+      return Math.trunc(BUILDINGS[i][1] * Math.pow(BUILD_COST_GROWTH, this.tycLevels[i]));
+    }
+    if (kind === "click") {
+      if (this.clickLvl >= CLICK_MAX_LEVEL) return null;
+      return Math.trunc(CLICK_BASE_COST * Math.pow(CLICK_COST_GROWTH, this.clickLvl));
+    }
+    if (this.bonusLvl >= BONUS_MAX_LEVEL) return null;
+    return Math.trunc(BONUS_BASE_COST * Math.pow(BONUS_COST_GROWTH, this.bonusLvl));
+  }
+
+  tycoonLabel(kind, i, cost) {
+    const price = cost !== null ? money(cost) : "МАКС";
+    if (kind === "b") {
+      const [name, , inc, mx] = BUILDINGS[i];
+      const mult = 1 + BONUS_STEP * this.bonusLvl;
+      return `${name}  ${this.tycLevels[i]}/${mx}\n+$${rate(inc * mult)}/с за шт. · ${price}`;
+    }
+    if (kind === "click") {
+      const p = this.clickPower();
+      const nxt = cost !== null ? ` → ${money(p + CLICK_STEP)}` : "";
+      return `⛏️ Острые зубы  ур.${this.clickLvl}/${CLICK_MAX_LEVEL}\nКлик ${money(p)}${nxt} · ${price}`;
+    }
+    return `📈 Менеджер запруды  ур.${this.bonusLvl}/${BONUS_MAX_LEVEL}\nВесь доход +${BONUS_STEP * 100}% · ${price}`;
+  }
+
+  tycoonBuy(kind, i) {
+    const cost = this.tycoonCost(kind, i);
+    const msgEl = document.getElementById("tycMsg");
+    if (cost === null) {
+      msgEl.textContent = "Максимальный уровень!";
+      msgEl.style.color = RED_HI;
+      return;
+    }
+    if (this.balance < cost) {
+      msgEl.textContent = `Не хватает ${money(cost - this.balance)}`;
+      msgEl.style.color = "#ff6b6b";
+      return;
+    }
+    this.balance -= cost;
+    if (kind === "b") this.tycLevels[i] += 1;
+    else if (kind === "click") this.clickLvl += 1;
+    else this.bonusLvl += 1;
+
+    msgEl.textContent = "Куплено!";
+    msgEl.style.color = "#3fb950";
+    this.updateUiCounters();
+    this.saveProgress();
+  }
+
+  tycoonClick(x, y) {
+    const gain = this.tycoonEarn(this.clickPower());
+    this.heapPulse = 4;
+
+    const trashColors = ["#e3c08a", "#94a3b8", "#facc15", "#86efac", "#d9b27c"];
+    for (let k = 0; k < 5 && this.trashParticles.length < 30; k++) {
+      this.trashParticles.push({
+        x: 115 + (Math.random() - 0.5) * 44,
+        y: 84,
+        vx: (Math.random() - 0.5) * 6,
+        vy: -3.5 - Math.random() * 4,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.4,
+        sz: 5 + Math.random() * 5,
+        color: trashColors[Math.floor(Math.random() * trashColors.length)],
+        life: 11
+      });
+    }
+
+    if (this.floats.length < 25) {
+      const text = gain > 0 ? `+${money(gain)}` : `лимит $${TYCOON_RATE_CAP}/с`;
+      const color = gain > 0 ? "#3fb950" : "#ff6b6b";
+      this.floats.push({
+        x: x + Math.floor(Math.random() * 41) - 20,
+        y: y - 8,
+        text,
+        color,
+        life: 9
+      });
+    }
+    this.drawHeap();
+    this.updateUiCounters();
+  }
+
+  tycoonTick() {
+    const now = performance.now() / 1000;
+    const dt = Math.min(0.5, now - this._tycLast);
+    this._tycLast = now;
+
+    this.tycAcc += this.passiveIncome() * dt;
+    const whole = Math.trunc(this.tycAcc);
+    if (whole) {
+      this.tycAcc -= whole;
+      if (this.tycoonEarn(whole)) {
+        this.updateUiCounters();
+      }
+    }
+
+    let needRedraw = false;
+    if (this.heapPulse > 0) {
+      this.heapPulse -= 1;
+      needRedraw = true;
+    }
+    if (this.trashParticles.length > 0) {
+      needRedraw = true;
+      for (let i = this.trashParticles.length - 1; i >= 0; i--) {
+        const p = this.trashParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.55;
+        p.rot += p.vrot;
+        p.life -= 1;
+        if (p.life <= 0) this.trashParticles.splice(i, 1);
+      }
+    }
+    if (this.floats.length > 0) {
+      needRedraw = true;
+      for (let i = this.floats.length - 1; i >= 0; i--) {
+        this.floats[i].y -= 3;
+        this.floats[i].life -= 1;
+        if (this.floats[i].life <= 0) {
+          this.floats.splice(i, 1);
+        }
+      }
+    }
+    if (needRedraw) this.drawHeap();
+  }
+
+  refreshTycoonUi() {
+    const income = this.passiveIncome();
+    document.getElementById("incomeLbl").textContent = `Доход: +$${rate(income)}/с (макс. ${TYCOON_RATE_CAP})`;
+    document.getElementById("tycInfo").textContent =
+      `Клик $${this.clickPower()} · Пассив $${rate(income)}/с · Лимит $${TYCOON_RATE_CAP}/с`;
+
+    for (const [kind, i, btn] of this.tycButtons) {
+      const cost = this.tycoonCost(kind, i);
+      let bg, fg;
+      if (cost === null) {
+        bg = BORDER; fg = MUTED;
+      } else if (this.balance >= cost) {
+        bg = RED_D; fg = "#ffffff";
+      } else {
+        bg = BTN; fg = MUTED;
+      }
+      btn.textContent = this.tycoonLabel(kind, i, cost);
+      btn.style.background = bg;
+      btn.style.color = fg;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Музей
+  // -------------------------------------------------------------------------
+  museumUnlock(skin, source) {
+    const name = skin[0];
+    let entry = this.museum[name];
+    const isNew = !entry;
+    if (isNew) {
+      entry = {
+        count: 0,
+        src: { case: 0, upgrade: 0, contract: 0 },
+        order: Object.keys(this.museum).length + 1
+      };
+      this.museum[name] = entry;
+      if (!BASE_NAMES.has(name)) {
+        this.museumExtra[name] = skin;
+      }
+    } else if (this.museumExtra[name] && skin[1] > this.museumExtra[name][1]) {
+      this.museumExtra[name] = skin;
+    }
+    entry.count += 1;
+    entry.src[source] = (entry.src[source] || 0) + 1;
+    if (isNew) this.museumSel = name;
+    this.updateMuseumTab();
+    return isNew;
+  }
+
+  museumAll() {
+    return [...ALL_SKINS, ...Object.values(this.museumExtra)];
+  }
+
+  museumSorted() {
+    const items = this.museumAll();
+    items.sort((a, b) => {
+      const ra = RARITY_RANK.has(a[2]) ? RARITY_RANK.get(a[2]) : 99;
+      const rb = RARITY_RANK.has(b[2]) ? RARITY_RANK.get(b[2]) : 99;
+      return ra !== rb ? ra - rb : a[1] - b[1];
+    });
+    if (this.museumDesc) items.reverse();
+    return items;
+  }
+
+  museumFind(name) {
+    return this.museumAll().find(s => s[0] === name) || null;
+  }
+
+  updateMuseumTab() {
+    const total = this.museumAll().length;
+    const got = Object.keys(this.museum).length;
+    const pct = Math.round((100 * got) / total);
+
+    document.getElementById("musTitle").textContent = `🏛️ Собрано экспонатов: ${got}/${total} (${pct}%)`;
+    document.getElementById("musSortBtn").textContent = this.museumDesc ? "↕ Сначала: редкие" : "↕ Сначала: обычные";
+    document.getElementById("museumTabBtn").textContent = `🏛️ Музей ${got}/${total}`;
+
+    const bCtx = this.musBarCtx;
+    bCtx.clearRect(0, 0, 150, 10);
+    bCtx.fillStyle = RED;
+    bCtx.fillRect(0, 0, (150 * got) / total, 10);
+
+    this.drawMuseum();
+    this.drawMuseumDetail();
+  }
+
+  drawMuseum() {
+    const groups = [];
+    for (const s of this.museumSorted()) {
+      if (groups.length && groups[groups.length - 1][0] === s[2]) {
+        groups[groups.length - 1][1].push(s);
+      } else {
+        groups.push([s[2], [s]]);
+      }
+    }
+
+    let totalH = 6;
+    for (const [, group] of groups) {
+      const rows = Math.ceil(group.length / MUS_COLS);
+      totalH += 28 + rows * (MUS_CARD_H + MUS_GAP) + 4;
+    }
+    this.musCanvas.height = Math.max(305, totalH);
+
+    const ctx = this.musCtx;
+    ctx.clearRect(0, 0, MUS_W, this.musCanvas.height);
+    this.museumHitboxes = [];
+
+    let y = 6;
+    for (const [color, group] of groups) {
+      const got = group.filter(s => Boolean(this.museum[s[0]])).length;
+      ctx.fillStyle = color;
+      ctx.font = "bold 13px Arial";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      const rName = (RARITY_NAME.get(color) || "???").toUpperCase();
+      ctx.fillText(`${rName}  ·  ${got}/${group.length}`, MUS_GAP + 2, y + 10);
+
+      ctx.strokeStyle = blend(color, BG0, 0.6);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(MUS_GAP, y + 22);
+      ctx.lineTo(MUS_W - MUS_GAP, y + 22);
+      ctx.stroke();
+
+      y += 28;
+      group.forEach((skin, n) => {
+        const x = MUS_GAP + (n % MUS_COLS) * (MUS_CARD_W + MUS_GAP);
+        const yy = y + Math.floor(n / MUS_COLS) * (MUS_CARD_H + MUS_GAP);
+        this.drawMuseumCard(ctx, skin, x, yy);
+        this.museumHitboxes.push({ x, y: yy, w: MUS_CARD_W, h: MUS_CARD_H, name: skin[0] });
+      });
+      const rows = Math.ceil(group.length / MUS_COLS);
+      y += rows * (MUS_CARD_H + MUS_GAP) + 4;
+    }
+  }
+
+  drawMuseumCard(ctx, skin, x, y) {
+    const [name, , color] = skin;
+    const got = Boolean(this.museum[name]);
+    const selected = name === this.museumSel;
+    const border = selected ? RED_HI : (got ? blend(color, CARD, 0.45) : BORDER);
+
+    rrect(ctx, x, y, x + MUS_CARD_W, y + MUS_CARD_H, 12, CARD, border, selected ? 2 : 1);
+    const cx = x + MUS_CARD_W / 2;
+
+    if (got) {
+      draw_skin_icon(ctx, skin, cx, y + 32, 0.7, CARD);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 10px Arial";
+      ctx.textAlign = "center";
+      wrapText(ctx, name, cx, y + 70, MUS_CARD_W - 14, 12, "middle");
+
+      ctx.fillStyle = MUTED;
+      ctx.font = "bold 10px Arial";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`×${this.museum[name].count}`, x + MUS_CARD_W - 8, y + 12);
+    } else {
+      ctx.beginPath();
+      ctx.arc(cx, y + 32, 20, 0, Math.PI * 2);
+      ctx.fillStyle = BG0;
+      ctx.fill();
+      ctx.strokeStyle = blend(color, CARD, 0.6);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = blend(color, CARD, 0.35);
+      ctx.font = "bold 24px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("?", cx, y + 33);
+
+      ctx.fillStyle = MUTED;
+      ctx.font = "bold 12px Arial";
+      ctx.fillText("???", cx, y + 70);
+    }
+
+    ctx.fillStyle = got ? color : blend(color, CARD, 0.6);
+    ctx.fillRect(x + 10, y + MUS_CARD_H - 8, MUS_CARD_W - 20, 3);
+  }
+
+  museumWhereHint(skin) {
+    const [name, price] = skin;
+    if (BASE_NAMES.has(name)) {
+      const cases = Object.entries(CASES)
+        .filter(([, [, pool]]) => pool.some(([sp]) => sp === price))
+        .map(([n]) => n);
+      if (cases.length) {
+        let text = cases.slice(0, 3).join(", ");
+        if (cases.length > 3) text += ` и ещё ${cases.length - 3}`;
+        return `Падает из: ${text}`;
+      }
+      return "Не падает из кейсов: только апгрейд или контракт";
+    }
+    return "Получается только апгрейдом или контрактом";
+  }
+
+  drawMuseumDetail() {
+    const ctx = this.musDetailCtx;
+    const w = 270, h = 305;
+    ctx.clearRect(0, 0, w, h);
+
+    const skin = this.museumSel ? this.museumFind(this.museumSel) : null;
+    if (!skin) {
+      ctx.fillStyle = "#6e7681";
+      ctx.font = "13px Arial";
+      ctx.textAlign = "center";
+      wrapText(ctx, "Выберите экспонат в коллекции слева", w / 2, 140, w - 40, 17, "middle");
+      return;
+    }
+
+    const [name, price, color] = skin;
+    const entry = this.museum[name];
+    const cx = w / 2;
+
+    ctx.beginPath();
+    ctx.arc(cx, 58, 44, 0, Math.PI * 2);
+    ctx.fillStyle = blend(color, CARD, 0.88);
+    ctx.fill();
+
+    if (entry) {
+      draw_skin_icon(ctx, skin, cx, 58, 1.5, CARD);
+    } else {
+      ctx.fillStyle = blend(color, CARD, 0.4);
+      ctx.font = "bold 46px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("?", cx, 60);
+    }
+
+    rrect(ctx, cx - 52, 108, cx + 52, 126, 9, blend(color, BG0, 0.55), color, 1);
+    ctx.fillStyle = color;
+    ctx.font = "bold 11px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(RARITY_NAME.get(color) || "???", cx, 117);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 13px Arial";
+    wrapText(ctx, entry ? name : "Неизвестный экспонат", cx, 144, w - 20, 15, "middle");
+
+    ctx.fillStyle = entry ? color : MUTED;
+    ctx.font = "bold 13px Arial";
+    ctx.textBaseline = "middle";
+    ctx.fillText(entry ? money(price) : "Цена: ???", cx, 170);
+
+    ctx.fillStyle = entry ? TEXT : MUTED;
+    ctx.font = "11px Arial";
+    const lore = entry
+      ? museum_lore(name)
+      : "Выбейте этот предмет из кейса, получите через апгрейд или контракт, и его история откроется.";
+    wrapText(ctx, lore, cx, 184, w - 28, 14, "top");
+
+    ctx.fillStyle = MUTED;
+    ctx.font = "10px Arial";
+    wrapText(ctx, this.museumWhereHint(skin), cx, 250, w - 28, 13, "top");
+
+    if (entry) {
+      const s = entry.src;
+      ctx.fillStyle = TEXT;
+      ctx.font = "bold 11px Arial";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`Выбито: ${entry.count}  ·  🎁 ${s.case}  ⚡ ${s.upgrade}  ♻️ ${s.contract}`, cx, 292);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Инвентарь (простой выбор кликами и на ПК, и на телефоне)
+  // -------------------------------------------------------------------------
+  renderInventoryList() {
+    const list = document.getElementById("invList");
+    list.innerHTML = "";
+    this.inventory.forEach((skin, idx) => {
+      const isSelected = this.selectedIndices.has(idx);
+      const div = document.createElement("div");
+      div.className = "inv-item" + (isSelected ? " selected" : "");
+      div.style.color = skin[2];
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = `${skin[0]} — ${money(skin[1])}`;
+      div.appendChild(nameSpan);
+
+      const badge = document.createElement("span");
+      badge.style.fontSize = "12px";
+      badge.style.flexShrink = "0";
+      badge.textContent = isSelected ? "✔" : "○";
+      div.appendChild(badge);
+
+      div.addEventListener("click", () => {
+        if (this.selectedIndices.has(idx)) this.selectedIndices.delete(idx);
+        else this.selectedIndices.add(idx);
+        this.renderInventoryList();
+        this.refreshUpgradePreview();
+      });
+      list.appendChild(div);
+    });
+  }
+
+  addToInventory(skin, source = null) {
+    this.inventory.push(skin);
+    this.renderInventoryList();
+    const list = document.getElementById("invList");
+    list.scrollTop = list.scrollHeight;
+    this.updateUiCounters();
+    this.updateSkinPreview();
+    return source ? this.museumUnlock(skin, source) : false;
+  }
+
+  removeFromInventory(idx) {
+    this.inventory.splice(idx, 1);
+    const nextSel = new Set();
+    for (const s of this.selectedIndices) {
+      if (s < idx) nextSel.add(s);
+      else if (s > idx) nextSel.add(s - 1);
+    }
+    this.selectedIndices = nextSel;
+    this.renderInventoryList();
+    this.updateUiCounters();
+    this.updateSkinPreview();
+  }
+
+  sellSelected() {
+    if (this.isUpgrading) return;
+    const sel = Array.from(this.selectedIndices).sort((a, b) => b - a);
+    if (!sel.length) return;
+    let total = 0;
+    for (const idx of sel) {
+      total += this.inventory[idx][1];
+      this.removeFromInventory(idx);
+    }
+    this.balance += total;
+    this.updateUiCounters();
+    this.refreshUpgradePreview();
+    this.saveProgress();
+  }
+
+  sellAll() {
+    if (this.isUpgrading || this.inventory.length === 0) return;
+    const total = this.inventory.reduce((acc, s) => acc + s[1], 0);
+    this.inventory = [];
+    this.selectedIndices.clear();
+    this.renderInventoryList();
+    this.balance += total;
+    this.updateUiCounters();
+    this.refreshUpgradePreview();
+    this.saveProgress();
+  }
+
+  updateUiCounters() {
+    document.getElementById("balanceLbl").textContent = `Баланс: ${money(this.balance)}`;
+    document.getElementById("statsLbl").textContent = `Открыто кейсов: ${this.openedCount}`;
+    const invSum = this.inventory.reduce((acc, s) => acc + s[1], 0);
+    document.getElementById("invTitle").textContent =
+      `Инвентарь (${this.inventory.length} предметов — ${money(invSum)}):`;
+    if (this.tycButtons) {
+      this.refreshTycoonUi();
+    }
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  window.app = new BoberDrop();
+});
+</script>
+</body>
+</html>
